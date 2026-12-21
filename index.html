@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060A13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="معلم Gemini" />
+  <meta name="description" content="تطبيق تعلّم الإنجليزية مع Gemini — محادثة لايف A2، جمل ومصطلحات B1، خطة قائمة يوتيوب يومية وتجهيز الساعة 4 صباحاً." />
+  <title>Gemini English — معلمك الذكي للإنجليزية</title>
+
+  <!-- Inline SVG App Icon & PWA Manifest Data URI -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B1426'/%3E%3Cstop offset='100%25' stop-color='%23163060'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M64 20C64 46 82 64 108 64C82 64 64 82 64 108C64 82 46 64 20 64C46 64 64 46 64 20Z' fill='%2360A5FA'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%230B1426'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1426'/%3E%3Cpath d='M64 20C64 46 82 64 108 64C82 64 64 82 64 108C64 82 46 64 20 64C46 64 64 46 64 20Z' fill='%2360A5FA'/%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
+
+  <!-- Fonts & Tailwind -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060A13',
+            midnight: '#0B1220',
+            surface: '#0F172A',
+            card: '#111C33',
+            cardHover: '#162442',
+            line: '#1E2F52',
+            calmBlue: '#3B82F6',
+            softBlue: '#60A5FA',
+            iceBlue: '#93C5FD',
+            inkText: '#E6EDF7',
+            mutedText: '#8CA0BF'
+          },
+          fontFamily: {
+            ar: ['Cairo', 'system-ui', 'sans-serif'],
+            en: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #060A13;
+      --bg-surface: #0C1424;
+      --bg-card: #101B30;
+      --border-soft: rgba(96, 165, 250, 0.16);
+      --accent: #3B82F6;
+      --accent-soft: #60A5FA;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(59, 130, 246, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 10% 85%, rgba(30, 64, 175, 0.10), transparent 60%);
+      background-attachment: fixed;
+      color: #E6EDF7;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .glass-card {
+      background: linear-gradient(160deg, rgba(16, 27, 48, 0.92), rgba(11, 19, 34, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.16);
+      box-shadow: 0 10px 30px -12px rgba(2, 6, 23, 0.75);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(96, 165, 250, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .blue-glow {
+      box-shadow: 0 0 24px -6px rgba(59, 130, 246, 0.55);
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeSlide 0.22s ease-out;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      70% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid #60A5FA;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    .script-line {
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .script-line:hover {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 18, 32, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(96, 165, 250, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(96, 165, 250, 0.45);
+    }
+
+    .nav-btn.active {
+      color: #60A5FA;
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.32);
+    }
+    .mobile-nav-btn.active {
+      color: #60A5FA;
+    }
+    .mobile-nav-btn.active .nav-dot {
+      opacity: 1;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+    }
+
+    .safe-pb {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .safe-pb {
+        padding-bottom: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="safe-pb selection:bg-blue-500/30 selection:text-blue-100">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 border-b border-blue-400/15 bg-[#060A13]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <!-- Brand -->
+      <button type="button" data-tab-target="home" class="flex items-center gap-2.5 text-right focus:outline-none">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-gradient-to-br from-blue-600/30 to-slate-900 blue-glow">
+          <svg class="h-5 w-5 text-blue-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-extrabold tracking-tight text-slate-100 sm:text-base">معلم Gemini</span>
+            <span class="hidden rounded-full border border-blue-400/30 bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-300 sm:inline-block ltr">B1 · A2 Live</span>
+          </div>
+          <p class="text-[11px] text-slate-400" id="header-api-status">وضع التدريب الذكي جاهز</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
+        <button type="button" data-tab-target="home" class="nav-btn active rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">الرئيسية</button>
+        <button type="button" data-tab-target="live" class="nav-btn rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">محادثة لايف</button>
+        <button type="button" data-tab-target="youtube" class="nav-btn rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">يوتيوب والاسكريبت</button>
+        <button type="button" data-tab-target="expressions" class="nav-btn rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">الجمل والمصطلحات</button>
+        <button type="button" data-tab-target="grammar" class="nav-btn rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">قواعد ونطق</button>
+        <button type="button" data-tab-target="settings" class="nav-btn rounded-xl border border-transparent px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-blue-500/10 hover:text-blue-300">الإعدادات وPWA</button>
+      </nav>
+
+      <!-- Streak Pill & Install -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-install-top" class="hidden items-center gap-1.5 rounded-xl border border-blue-400/35 bg-blue-500/15 px-2.5 py-1.5 text-[11px] font-bold text-blue-300 transition hover:bg-blue-500/25">
+          <span>تثبيت</span>
+        </button>
+        <button type="button" data-tab-target="home" class="flex items-center gap-1.5 rounded-full border border-blue-400/25 bg-[#0F1B33] px-3 py-1.5 text-xs font-bold text-blue-200 transition hover:border-blue-400/50" title="عدّاد الأيام المتتالية">
+          <svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 2C13.5 6 10 7.5 10 11C10 12.66 11.34 14 13 14C14.66 14 16 12.66 16 11C16 10.5 15.9 10 15.7 9.5C18 11 19 13.5 19 15.8C19 19.2 16.3 22 12.8 22C9 22 6 19 6 15.2C6 10.5 10.2 7.5 11.2 4C11.5 2.9 12.5 2 13.5 2Z"/>
+          </svg>
+          <span id="header-streak-count">1</span>
+          <span class="text-[10px] text-slate-400">يوم</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-6xl px-4 pt-5">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-view active space-y-5">
+
+      <!-- Daily Emotional Message Banner from Gemini -->
+      <div class="glass-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
+        <div class="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-blue-500/15 blur-3xl"></div>
+        <div class="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="space-y-2 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-bold text-blue-300">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg>
+                رسالة Gemini اليومية ليك
+              </span>
+              <span id="daily-date-label" class="text-[11px] text-slate-400"></span>
+            </div>
+            <p id="daily-empathy-message" class="text-sm font-semibold leading-relaxed text-slate-100 sm:text-base">
+              خطوتك الصغيرة النهاردة أهم بكتير من الكمال. إنت مش متأخر عن حد — كل جملة بتقولها وكل مصطلح بتفهمه بيبني نسخة واثقة أكتر منك في الإنجليزي. خلّينا نكمل سوا ولو 10 دقايق بس!
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="btn-refresh-motivation" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-400/25 bg-blue-500/10 px-3 py-1.5 text-xs font-bold text-blue-200 transition hover:bg-blue-500/20">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                رسالة تحفيزية جديدة
+              </button>
+              <button type="button" id="btn-checkin-today" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-blue-500 blue-glow">
+                سجّل حضور النهاردة
+              </button>
+            </div>
+          </div>
+
+          <!-- Streak Metrics -->
+          <div class="grid grid-cols-3 gap-2.5 shrink-0 md:w-72">
+            <div class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3 text-center">
+              <p class="text-xl font-extrabold text-amber-400 sm:text-2xl" id="stat-streak">1</p>
+              <p class="mt-0.5 text-[10px] font-semibold text-slate-400">أيام متتالية</p>
+            </div>
+            <div class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3 text-center">
+              <p class="text-xl font-extrabold text-blue-400 sm:text-2xl" id="stat-total-days">1</p>
+              <p class="mt-0.5 text-[10px] font-semibold text-slate-400">إجمالي الأيام</p>
+            </div>
+            <div class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3 text-center">
+              <p class="text-xl font-extrabold text-teal-400 sm:text-2xl" id="stat-mastered">0</p>
+              <p class="mt-0.5 text-[10px] font-semibold text-slate-400">مصطلح متقن</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's 4AM Prep + Playlist Focus -->
+      <div class="grid gap-4 lg:grid-cols-3">
+        <div class="glass-card rounded-3xl p-5 lg:col-span-2">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-bold text-teal-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
+                مهمة النهاردة من قائمة اليوتيوب
+              </span>
+              <h2 id="home-today-video-title" class="mt-2 text-lg font-extrabold text-slate-100">تحميل فيديو النهاردة...</h2>
+              <p id="home-today-video-meta" class="mt-1 text-xs text-slate-400">جاهز للاستماع واستخراج المصطلحات الشائعة ومحادثة A2 لايف.</p>
+            </div>
+            <div class="rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 py-2 text-center">
+              <p class="text-[10px] text-slate-400">تجهيز 4:00 ص</p>
+              <p id="home-prep-status" class="text-xs font-bold text-blue-300">جاهز الآن</p>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
+              <span>تقدّم قائمة التشغيل</span>
+              <span id="home-playlist-progress-text">0 / 0 فيديو</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="home-playlist-progress-bar" class="h-full rounded-full bg-gradient-to-l from-blue-400 to-blue-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" data-tab-target="youtube" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500">
+              افتح الفيديو والاسكريبت
+            </button>
+            <button type="button" id="btn-home-talk-video" class="rounded-xl border border-blue-400/30 bg-blue-500/15 px-4 py-2 text-xs font-bold text-blue-200 transition hover:bg-blue-500/25">
+              كلّم Gemini لايف عن الفيديو
+            </button>
+            <button type="button" id="btn-run-4am-prep" class="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-blue-400/40 hover:text-blue-200">
+              تجهيز درس النهاردة الآن
+            </button>
+          </div>
+        </div>
+
+        <!-- Level Profile Card -->
+        <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-100">خطة مستواك الحالية</h3>
+            <p class="mt-1 text-xs text-slate-400">Gemini يضبط صعوبة كلامه حسب كل مهارة:</p>
+            <div class="mt-4 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-slate-200">المحادثة لايف (Speaking)</span>
+                  <span class="text-blue-300 ltr">A2 → B1</span>
+                </div>
+                <div class="mt-1 h-1.5 w-full rounded-full bg-slate-800">
+                  <div class="h-full w-2/5 rounded-full bg-blue-400"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-slate-200">القواعد (Grammar)</span>
+                  <span class="text-teal-300 ltr">B1</span>
+                </div>
+                <div class="mt-1 h-1.5 w-full rounded-full bg-slate-800">
+                  <div class="h-full w-3/5 rounded-full bg-teal-400"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-slate-200">الجمل والمصطلحات (Idioms)</span>
+                  <span class="text-indigo-300 ltr">B1 Focus</span>
+                </div>
+                <div class="mt-1 h-1.5 w-full rounded-full bg-slate-800">
+                  <div class="h-full w-3/4 rounded-full bg-indigo-400"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3 text-[11px] text-slate-300">
+            <span class="font-bold text-blue-300">نصيحة اليوم:</span> ركّز على حفظ جملة كاملة مش كلمة مفردة — دماغك بيستدعي التعبيرات أسرع وقت الكلام اللايف.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Section Grid -->
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <button type="button" data-tab-target="live" class="glass-card glass-card-hover rounded-2xl p-4 text-right">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">محادثة لايف بالصوت</h3>
+          <p class="mt-1 text-xs text-slate-400">اتكلم مع Gemini بمستوى A2 مع تصحيح فوري ونطق طبيعي.</p>
+        </button>
+
+        <button type="button" data-tab-target="expressions" class="glass-card glass-card-hover rounded-2xl p-4 text-right">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">بنك الجمل والمصطلحات</h3>
+          <p class="mt-1 text-xs text-slate-400">بطاقات فلاش وتحديات تتأكد إنك عرفت المصطلح عملياً.</p>
+        </button>
+
+        <button type="button" data-tab-target="youtube" class="glass-card glass-card-hover rounded-2xl p-4 text-right">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">عارض يوتيوب والاسكريبت</h3>
+          <p class="mt-1 text-xs text-slate-400">شغّل أي فيديو مع اسكريبت إنجليزي غير مترجم واستخرج مصطلحاته.</p>
+        </button>
+
+        <button type="button" data-tab-target="grammar" class="glass-card glass-card-hover rounded-2xl p-4 text-right">
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">قواعد B1 وتدريب النطق</h3>
+          <p class="mt-1 text-xs text-slate-400">شرح مبسّط وتمارين تفاعلية مع Shadowing بالصوت.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE TALK ==================== -->
+    <section id="tab-live" class="tab-view space-y-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-400/15 pb-3.5">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100 sm:text-lg">محادثة لايف مع Gemini</h2>
+            <p class="text-xs text-slate-400">Gemini بيكلمك بمستوى <span class="font-bold text-blue-300 ltr">A2</span>، يصحح أخطاءك بلطف، ويدخّلك مصطلحات طبيعية <span class="font-bold text-blue-300 ltr">B1</span>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 rounded-xl border border-blue-400/20 bg-[#080F1D] px-2.5 py-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+              <input type="checkbox" id="toggle-auto-speak" class="accent-blue-500" checked />
+              نطق تلقائي
+            </label>
+            <select id="voice-speed-select" class="rounded-xl border border-blue-400/20 bg-[#080F1D] px-2.5 py-1.5 text-[11px] font-bold text-blue-200 focus:border-blue-400 focus:outline-none ltr">
+              <option value="0.75">0.75x بطيء</option>
+              <option value="0.9" selected>0.9x مريح</option>
+              <option value="1.0">1.0x طبيعي</option>
+              <option value="1.15">1.15x سريع</option>
+            </select>
+            <button type="button" id="btn-clear-chat" class="rounded-xl border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:border-blue-400/40">
+              محادثة جديدة
+            </button>
+          </div>
+        </div>
+
+        <!-- Topic Chips -->
+        <div class="mt-3 flex flex-wrap gap-2" id="live-topic-chips">
+          <button type="button" data-topic="video" class="topic-chip rounded-full border border-blue-400/35 bg-blue-500/20 px-3 py-1 text-[11px] font-bold text-blue-200">موضوع فيديو اليوم</button>
+          <button type="button" data-topic="daily" class="topic-chip rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300 hover:border-blue-400/30">حياة يومية ومصطلحات</button>
+          <button type="button" data-topic="work" class="topic-chip rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300 hover:border-blue-400/30">الشغل والاجتماعات</button>
+          <button type="button" data-topic="travel" class="topic-chip rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300 hover:border-blue-400/30">سفر ومواقف سريعة</button>
+          <button type="button" data-topic="free" class="topic-chip rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300 hover:border-blue-400/30">كلام حر</button>
+        </div>
+
+        <!-- Target Expressions Bar (from today's video) -->
+        <div id="live-target-expressions-bar" class="mt-3 rounded-2xl border border-blue-400/15 bg-[#080F1D] px-3 py-2 text-[11px] text-slate-300">
+          <span class="font-bold text-blue-300">حاول تستخدم في كلامك:</span>
+          <span id="live-target-expressions-list" class="mr-1 ltr inline-block text-slate-200"></span>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="mt-4 h-[400px] overflow-y-auto space-y-3 rounded-2xl border border-blue-400/15 bg-[#060B16] p-3 sm:p-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Voice Status Bar -->
+        <div id="mic-status-bar" class="mt-2 hidden items-center justify-between rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-1.5 text-xs text-blue-200">
+          <span class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-blue-400 animate-ping"></span>
+            <span id="mic-status-text">أنا سامعك... اتكلم إنجليزي دلوقتي</span>
+          </span>
+          <button type="button" id="btn-stop-mic" class="font-bold text-blue-300 underline">إيقاف</button>
+        </div>
+
+        <!-- Input Row -->
+        <form id="chat-form" class="mt-3 flex items-center gap-2">
+          <button type="button" id="btn-mic-toggle" title="تحدث بالمايك" class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-400/35 bg-blue-500/15 text-blue-300 transition hover:bg-blue-500/25">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </button>
+          <input id="chat-input" type="text" placeholder="اكتب جملتك بالإنجليزي (أو اسأل بالعربي)..." class="h-11 flex-1 rounded-2xl border border-blue-400/20 bg-[#080F1D] px-4 text-sm text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none" autocomplete="off" />
+          <button type="submit" class="flex h-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-500 blue-glow">
+            إرسال
+          </button>
+        </form>
+
+        <!-- Quick Starter Replies -->
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
+          <button type="button" data-quick-reply="Can you give me a common expression about this topic?" class="quick-reply-btn rounded-lg border border-slate-800 bg-[#0B1220] px-2.5 py-1 text-[11px] text-slate-300 hover:border-blue-400/40 ltr">Give me an idiom</button>
+          <button type="button" data-quick-reply="Say that in a simpler A2 way, please." class="quick-reply-btn rounded-lg border border-slate-800 bg-[#0B1220] px-2.5 py-1 text-[11px] text-slate-300 hover:border-blue-400/40 ltr">Simpler please</button>
+          <button type="button" data-quick-reply="How can I say that more naturally?" class="quick-reply-btn rounded-lg border border-slate-800 bg-[#0B1220] px-2.5 py-1 text-[11px] text-slate-300 hover:border-blue-400/40 ltr">More natural way?</button>
+          <button type="button" data-quick-reply="Test me on the idioms we learned!" class="quick-reply-btn rounded-lg border border-slate-800 bg-[#0B1220] px-2.5 py-1 text-[11px] text-slate-300 hover:border-blue-400/40 ltr">Test me!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: YOUTUBE & SCRIPT ==================== -->
+    <section id="tab-youtube" class="tab-view space-y-5">
+      <!-- Single Video Link / Script Viewer -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100 sm:text-lg">فيديو يوتيوب + الاسكريبت الأصلي غير مترجم</h2>
+            <p class="text-xs text-slate-400">ابعت أي لينك فيديو يوتيوب لعرضه مع اسكريبت الكلام الإنجليزي فقط واستخراج المصطلحات الشائعة.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-yt-mark-done" class="rounded-xl border border-teal-400/35 bg-teal-500/15 px-3 py-1.5 text-xs font-bold text-teal-300 transition hover:bg-teal-500/25">
+              ✓ إتمام فيديو اليوم
+            </button>
+          </div>
+        </div>
+
+        <!-- Load Any YouTube URL -->
+        <form id="yt-load-form" class="flex flex-col gap-2 sm:flex-row">
+          <input id="yt-url-input" type="url" placeholder="الصق رابط فيديو يوتيوب (youtube.com/watch?v=... أو youtu.be/...)" class="h-11 flex-1 rounded-2xl border border-blue-400/20 bg-[#080F1D] px-4 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none ltr" />
+          <button type="submit" class="h-11 rounded-2xl bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-500">عرض الفيديو</button>
+        </form>
+
+        <!-- Player + Untranslated Script Side-by-Side -->
+        <div class="grid gap-4 lg:grid-cols-2">
+          <!-- Video Container -->
+          <div class="space-y-3">
+            <div class="relative aspect-video w-full overflow-hidden rounded-2xl border border-blue-400/20 bg-[#050811]">
+              <iframe id="yt-iframe" class="h-full w-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <div id="yt-empty-player" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center">
+                <div class="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-400">
+                  <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </div>
+                <p class="text-sm font-bold text-slate-200">اختر فيديو من القائمة أو الصق رابط يوتيوب بالأعلى</p>
+                <p class="mt-1 text-xs text-slate-400">الاسكريبت هيظهرلك جنبه بالإنجليزي الأصلي غير مترجم</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons Under Video -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-extract-idioms" class="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-blue-500">
+                استخراج المصطلحات من الاسكريبت
+              </button>
+              <button type="button" id="btn-video-mastery-quiz" class="rounded-xl border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-2 text-xs font-bold text-indigo-200 transition hover:bg-indigo-500/25">
+                تحدّي الفهم
+              </button>
+              <button type="button" id="btn-video-live-talk" class="rounded-xl border border-blue-400/35 bg-blue-500/15 px-3.5 py-2 text-xs font-bold text-blue-200 transition hover:bg-blue-500/25">
+                ناقش الفيديو لايف
+              </button>
+            </div>
+          </div>
+
+          <!-- Untranslated English Script Panel -->
+          <div class="flex flex-col rounded-2xl border border-blue-400/20 bg-[#080F1D] overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-400/15 px-3.5 py-2.5">
+              <div>
+                <h3 class="text-xs font-extrabold text-blue-200">الاسكريبت الإنجليزي الأصلي (غير مترجم)</h3>
+                <p class="text-[10px] text-slate-400">اضغط على أي جملة لسماع نطقها أو حفظها</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-toggle-script-edit" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[10px] font-bold text-slate-200 hover:border-blue-400/40">
+                  لصق / تعديل
+                </button>
+                <label class="cursor-pointer rounded-lg border border-blue-400/30 bg-blue-500/15 px-2.5 py-1 text-[10px] font-bold text-blue-200 hover:bg-blue-500/25">
+                  ملف SRT/TXT
+                  <input type="file" id="script-file-input" accept=".txt,.srt,.vtt" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Edit/Paste Box -->
+            <div id="script-editor-box" class="hidden border-b border-blue-400/15 bg-[#0A1324] p-3 space-y-2">
+              <textarea id="script-raw-textarea" rows="5" placeholder="Paste the English transcript here (untranslated)..." class="w-full rounded-xl border border-blue-400/20 bg-[#060B16] p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none ltr"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="btn-save-script" class="rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-blue-500">حفظ وعرض الاسكريبت</button>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <span class="text-slate-400">بديل لو يوتيوب منع السحب:</span>
+                  <a id="alt-downsub-link" href="https://downsub.com/" target="_blank" rel="noopener" class="rounded border border-slate-700 px-2 py-0.5 text-blue-300 hover:border-blue-400/50">DownSub</a>
+                  <a id="alt-tactiq-link" href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener" class="rounded border border-slate-700 px-2 py-0.5 text-blue-300 hover:border-blue-400/50">Tactiq</a>
+                  <a id="alt-yttrans-link" href="https://youtubetranscript.com/" target="_blank" rel="noopener" class="rounded border border-slate-700 px-2 py-0.5 text-blue-300 hover:border-blue-400/50">YTTranscript</a>
+                </div>
+              </div>
+              <!-- Audio Transcription via Gemini API -->
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-400/20 bg-blue-500/5 px-3 py-2">
+                <span class="text-[11px] text-slate-300">أو ارفع مقطع صوتي (<span class="ltr">MP3/WAV/M4A</span>) لتفريغه بـ Gemini:</span>
+                <label class="cursor-pointer rounded-lg bg-blue-600/80 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-blue-500">
+                  تفريغ صوت بـ Gemini
+                  <input type="file" id="audio-transcribe-input" accept="audio/*" class="hidden" />
+                </label>
+              </div>
+              <p id="transcribe-status" class="hidden text-[11px] text-blue-300"></p>
+            </div>
+
+            <!-- Interactive Script Lines -->
+            <div id="script-lines-container" class="flex-1 overflow-y-auto p-3 space-y-1.5 max-h-[300px] ltr">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Extracted Idioms & Mastery Check Result Box -->
+        <div id="extracted-idioms-panel" class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-blue-200">المصطلحات الشائعة المستخرجة من فيديو اليوم</h3>
+            <span id="extracted-count-badge" class="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-blue-300">0 مصطلح</span>
+          </div>
+          <div id="extracted-idioms-list" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Ordered YouTube Playlist Manager -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">خطة قائمة التشغيل اليومية (بالترتيب)</h2>
+            <p class="text-xs text-slate-400">كل يوم بنشتغل من فيديو واحد بالترتيب، والساعة 4:00 صباحاً بيتجهّز تلقائياً للصبح.</p>
+          </div>
+          <span class="rounded-full border border-blue-400/25 bg-[#080F1D] px-3 py-1 text-xs font-bold text-blue-300" id="playlist-summary-badge">0 / 0</span>
+        </div>
+
+        <!-- Add Video to Playlist Form -->
+        <form id="playlist-add-form" class="grid gap-2 sm:grid-cols-12">
+          <input id="pl-title-input" type="text" placeholder="عنوان الفيديو (مثال: Everyday Phrasal Verbs)" class="h-10 rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none sm:col-span-4" required />
+          <input id="pl-url-input" type="url" placeholder="رابط فيديو يوتيوب" class="h-10 rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none ltr sm:col-span-6" required />
+          <button type="submit" class="h-10 rounded-xl bg-blue-600 px-3 text-xs font-bold text-white hover:bg-blue-500 sm:col-span-2">+ أضف للقائمة</button>
+        </form>
+
+        <!-- Playlist Items -->
+        <div id="playlist-items-container" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EXPRESSIONS & IDIOMS ==================== -->
+    <section id="tab-expressions" class="tab-view space-y-5">
+      <!-- Top Controls -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100 sm:text-lg">مصنع الجمل والمصطلحات اليومية (B1)</h2>
+            <p class="text-xs text-slate-400">جمل طبيعية وتعبيرات شائعة مش كلمات مفردة — راجعها بالبطاقات واختبر نفسك.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-mode-flashcard" class="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white">وضع البطاقات</button>
+            <button type="button" id="btn-mode-list" class="rounded-xl border border-blue-400/25 bg-[#080F1D] px-3 py-1.5 text-xs font-bold text-slate-300">كل القائمة</button>
+            <button type="button" id="btn-start-expr-quiz" class="rounded-xl border border-teal-400/35 bg-teal-500/15 px-3 py-1.5 text-xs font-bold text-teal-300">اختبار إتقان سريع</button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="expr-filter-btns">
+            <button type="button" data-filter="all" class="expr-filter rounded-full border border-blue-400/40 bg-blue-500/20 px-3 py-1 text-[11px] font-bold text-blue-200">الكل</button>
+            <button type="button" data-filter="video" class="expr-filter rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300">من اليوتيوب</button>
+            <button type="button" data-filter="learning" class="expr-filter rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300">قيد الحفظ</button>
+            <button type="button" data-filter="mastered" class="expr-filter rounded-full border border-slate-700 bg-[#080F1D] px-3 py-1 text-[11px] font-bold text-slate-300">أتقنتها ✓</button>
+          </div>
+          <button type="button" id="btn-toggle-add-expr" class="rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-[11px] font-bold text-blue-200 hover:bg-blue-500/20">+ أضف مصطلح جديد</button>
+        </div>
+
+        <!-- Add Custom Expression Form -->
+        <form id="add-expr-form" class="hidden rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3.5 grid gap-2 sm:grid-cols-2">
+          <input id="expr-phrase-in" type="text" placeholder="Expression / Sentence (e.g. call it a day)" class="h-10 rounded-xl border border-blue-400/20 bg-[#060B16] px-3 text-xs text-slate-100 ltr" required />
+          <input id="expr-meaning-in" type="text" placeholder="المعنى الطبيعي بالعربي" class="h-10 rounded-xl border border-blue-400/20 bg-[#060B16] px-3 text-xs text-slate-100" required />
+          <input id="expr-example-in" type="text" placeholder="Example sentence in English..." class="h-10 rounded-xl border border-blue-400/20 bg-[#060B16] px-3 text-xs text-slate-100 ltr sm:col-span-2" />
+          <div class="sm:col-span-2 flex justify-end gap-2">
+            <button type="button" id="btn-cancel-add-expr" class="rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-300">إلغاء</button>
+            <button type="submit" class="rounded-xl bg-blue-600 px-4 py-1.5 text-xs font-bold text-white">حفظ</button>
+          </div>
+        </form>
+
+        <!-- Flashcard View -->
+        <div id="expr-flashcard-view" class="mx-auto max-w-xl pt-2">
+          <div class="flip-card cursor-pointer" id="active-flip-card">
+            <div class="flip-inner min-h-[250px] rounded-3xl">
+              <!-- Front -->
+              <div class="flip-front glass-card flex min-h-[250px] flex-col items-center justify-center rounded-3xl border border-blue-400/30 p-6 text-center">
+                <span id="fc-tag" class="rounded-full bg-blue-500/15 px-3 py-0.5 text-[10px] font-bold text-blue-300 ltr">B1 Idiom</span>
+                <p id="fc-phrase" class="mt-4 text-2xl font-extrabold text-slate-100 sm:text-3xl ltr">...</p>
+                <p class="mt-3 text-xs text-slate-400">اضغط على البطاقة لمعرفة المعنى والمثال</p>
+                <button type="button" id="fc-speak-btn" class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-blue-400/30 bg-blue-500/15 px-3.5 py-1.5 text-xs font-bold text-blue-200 hover:bg-blue-500/25">
+                  اسمع النطق
+                </button>
+              </div>
+              <!-- Back -->
+              <div class="flip-back glass-card flex min-h-[250px] flex-col items-center justify-center rounded-3xl border border-teal-400/35 bg-[#0A1629] p-6 text-center">
+                <p class="text-[11px] font-bold text-teal-300">المعنى الطبيعي بالعربي</p>
+                <p id="fc-meaning" class="mt-2 text-xl font-extrabold text-slate-100">...</p>
+                <div class="mt-4 w-full rounded-2xl border border-blue-400/15 bg-[#060B16] p-3">
+                  <p class="text-[10px] text-slate-400 mb-1">مثال في جملة:</p>
+                  <p id="fc-example" class="text-sm font-medium text-blue-200 ltr text-center">...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <button type="button" id="fc-prev-btn" class="rounded-xl border border-slate-700 bg-[#080F1D] px-4 py-2 text-xs font-bold text-slate-300 hover:border-blue-400/40">السابق</button>
+            <button type="button" id="fc-toggle-mastered" class="rounded-xl border border-teal-400/35 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-300 hover:bg-teal-500/25">علّمها كمتقنة ✓</button>
+            <button type="button" id="fc-next-btn" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">التالي</button>
+          </div>
+          <p id="fc-counter" class="mt-2 text-center text-[11px] text-slate-400">1 / 1</p>
+        </div>
+
+        <!-- Full List View -->
+        <div id="expr-list-view" class="hidden grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GRAMMAR & PRONUNCIATION ==================== -->
+    <section id="tab-grammar" class="tab-view space-y-5">
+      <!-- Shadowing / Listening & Pronunciation Lab -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">مختبر الاستماع والنطق (Shadowing)</h2>
+            <p class="text-xs text-slate-400">اسمع الجملة الطبيعية وكرّرها بصوتك في المايك — التطبيق بيقارن نطقك بالكلمات.</p>
+          </div>
+          <button type="button" id="btn-next-shadow" class="rounded-xl border border-blue-400/30 bg-blue-500/15 px-3 py-1.5 text-xs font-bold text-blue-200 hover:bg-blue-500/25">جملة تانية</button>
+        </div>
+
+        <div class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-4 space-y-3">
+          <p id="shadow-sentence-en" class="text-lg font-bold text-slate-100 ltr sm:text-xl text-center">I didn't mean to put you on the spot, take your time.</p>
+          <p id="shadow-sentence-ar" class="text-xs text-blue-300 text-center">مكانش قصدي أحرجك، خد وقتك خالص.</p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button type="button" id="btn-shadow-listen-slow" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-blue-400/40">اسمع ببطء (0.75x)</button>
+            <button type="button" id="btn-shadow-listen-norm" class="rounded-xl border border-blue-400/30 bg-blue-500/15 px-3.5 py-2 text-xs font-bold text-blue-200 hover:bg-blue-500/25">اسمع طبيعي</button>
+            <button type="button" id="btn-shadow-record" class="relative rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">سجّل نطقك</button>
+          </div>
+
+          <div id="shadow-result-box" class="hidden rounded-xl border border-blue-400/20 bg-[#060B16] p-3 text-center space-y-1">
+            <p class="text-[11px] text-slate-400">اللي سمعناه منك:</p>
+            <p id="shadow-heard-text" class="text-sm font-semibold text-slate-200 ltr text-center"></p>
+            <p id="shadow-score-text" class="text-xs font-extrabold text-teal-300"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- B1 Grammar Mini-Lessons & Quizzes -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-100">دروس القواعد الأساسية (مستوى B1)</h2>
+          <p class="text-xs text-slate-400">شرح مبسّط وسريع مع أمثلة منطوقة واختبار فوري بعد كل قاعدة.</p>
+        </div>
+
+        <div id="grammar-topics-bar" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="grammar-lesson-card" class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-4 space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS, 4AM AUTOMATION & PWA ==================== -->
+    <section id="tab-settings" class="tab-view space-y-5">
+      <!-- Gemini API Configuration -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-100">ربط Gemini المباشر (API)</h2>
+          <p class="text-xs text-slate-400">مفتاحك بيتحفظ محلياً على جهازك فقط عشان المحادثة والتفريغ والرسالة اليومية يكونوا لايف من Gemini.</p>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-12">
+          <div class="sm:col-span-6">
+            <label class="mb-1 block text-xs font-bold text-slate-300">Gemini API Key</label>
+            <div class="flex gap-1.5">
+              <input id="setting-api-key" type="password" placeholder="AIza..." class="h-10 flex-1 rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 text-xs text-slate-100 ltr focus:border-blue-400 focus:outline-none" />
+              <button type="button" id="btn-toggle-key-vis" class="rounded-xl border border-slate-700 bg-slate-800 px-3 text-[11px] font-bold text-slate-300">إظهار</button>
+            </div>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="mb-1 block text-xs font-bold text-slate-300">الموديل</label>
+            <select id="setting-model" class="h-10 w-full rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 text-xs text-slate-100 ltr focus:border-blue-400 focus:outline-none">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 flex items-end gap-2">
+            <button type="button" id="btn-save-settings" class="h-10 flex-1 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-500">حفظ</button>
+            <button type="button" id="btn-test-api" class="h-10 rounded-xl border border-blue-400/30 bg-blue-500/15 px-3 text-xs font-bold text-blue-200 hover:bg-blue-500/25">اختبار</button>
+          </div>
+        </div>
+        <p id="api-test-result" class="hidden text-xs font-bold"></p>
+      </div>
+
+      <!-- 4:00 AM Daily Auto-Prep + GitHub Actions & Instinct Pack -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">الأتمتة اليومية الساعة 4:00 صباحاً (GitHub Actions + Instinct)</h2>
+            <p class="text-xs text-slate-400">جهّز فيديو القائمة في الخلفية كل يوم الساعة 4 الفجر عشان تفتحه الصبح تلاقيه جاهز.</p>
+          </div>
+          <label class="flex items-center gap-2 rounded-xl border border-blue-400/25 bg-[#080F1D] px-3 py-1.5 text-xs font-bold text-blue-200 cursor-pointer">
+            <input type="checkbox" id="setting-auto-4am" class="accent-blue-500" checked />
+            تجهيز تلقائي يومياً (4:00 ص)
+          </label>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button type="button" data-copy-pack="instinct-prompt" class="copy-pack-btn glass-card-hover rounded-2xl border border-blue-400/30 bg-blue-500/10 p-3.5 text-right">
+            <p class="text-xs font-extrabold text-blue-200">1. أمر جاهز لـ Instinct</p>
+            <p class="mt-1 text-[10px] text-slate-400">انسخه وابعته لـ Instinct يضبطلك المشروع.</p>
+          </button>
+          <button type="button" data-copy-pack="prep-py" class="copy-pack-btn glass-card-hover rounded-2xl border border-slate-700 bg-[#080F1D] p-3.5 text-right">
+            <p class="text-xs font-extrabold text-slate-100">2. ملف prep_video.py</p>
+            <p class="mt-1 text-[10px] text-slate-400">سكريبت تفريغ الفيديو بـ Gemini.</p>
+          </button>
+          <button type="button" data-copy-pack="workflow-yml" class="copy-pack-btn glass-card-hover rounded-2xl border border-slate-700 bg-[#080F1D] p-3.5 text-right">
+            <p class="text-xs font-extrabold text-slate-100">3. ملف daily_prep.yml</p>
+            <p class="mt-1 text-[10px] text-slate-400">جدولة 4:00 صباحاً بتوقيت مصر.</p>
+          </button>
+          <button type="button" data-copy-pack="progress-json" class="copy-pack-btn glass-card-hover rounded-2xl border border-slate-700 bg-[#080F1D] p-3.5 text-right">
+            <p class="text-xs font-extrabold text-slate-100">4. ملف progress.json</p>
+            <p class="mt-1 text-[10px] text-slate-400">تصدير قائمة اليوتيوب الحالية.</p>
+          </button>
+        </div>
+
+        <div class="rounded-2xl border border-blue-400/15 bg-[#060B16] p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span id="pack-preview-title" class="text-xs font-bold text-blue-300">معاينة: أمر جاهز لـ Instinct</span>
+            <button type="button" id="btn-copy-preview" class="rounded-lg bg-blue-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-blue-500">نسخ الكود</button>
+          </div>
+          <pre id="pack-preview-code" class="max-h-56 overflow-auto rounded-xl bg-[#0B1220] p-3 text-[11px] leading-relaxed text-slate-200 ltr whitespace-pre-wrap"></pre>
+        </div>
+
+        <!-- Daily JSON Importer -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-400/25 bg-teal-500/5 px-4 py-3">
+          <div>
+            <p class="text-xs font-bold text-teal-200">استيراد درس اليوم الجاهز (`daily_lesson.json`)</p>
+            <p class="text-[11px] text-slate-400">لو GitHub Actions جهّزلك ملف النهاردة، ارفعه هنا أو الصقه لتحديث التطبيق فوراً.</p>
+          </div>
+          <label class="cursor-pointer rounded-xl border border-teal-400/35 bg-teal-500/15 px-3.5 py-2 text-xs font-bold text-teal-200 hover:bg-teal-500/25">
+            استيراد JSON
+            <input type="file" id="import-daily-json" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- PWA Install & Export Section -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">تثبيت التطبيق على الموبايل (PWA)</h2>
+            <p class="text-xs text-slate-400">التطبيق مجهّز بملف manifest وأيقونة وتصميم موبايل — تقدر تثبته على الشاشة الرئيسية.</p>
+          </div>
+          <button type="button" id="btn-install-pwa" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">تثبيت الآن</button>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-blue-400/15 bg-[#080F1D] p-3.5 text-xs text-slate-300 space-y-1">
+            <p class="font-bold text-blue-300">على أندرويد (Chrome):</p>
+            <p>اضغط على زر القائمة (⋮) فوق ← اختر <strong>«الإضافة إلى الشاشة الرئيسية / Install app»</strong>.</p>
+          </div>
+          <div class="rounded-2xl border border-blue-400/15 bg-[#080F1D] p-3.5 text-xs text-slate-300 space-y-1">
+            <p class="font-bold text-blue-300">على آيفون (Safari):</p>
+            <p>اضغط زر المشاركة (Share) تحت ← اختر <strong>«Add to Home Screen»</strong>.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-download-manifest" class="rounded-xl border border-blue-400/30 bg-blue-500/10 px-3.5 py-2 text-xs font-bold text-blue-200 hover:bg-blue-500/20">تحميل manifest.json</button>
+          <button type="button" id="btn-download-sw" class="rounded-xl border border-blue-400/30 bg-blue-500/10 px-3.5 py-2 text-xs font-bold text-blue-200 hover:bg-blue-500/20">تحميل sw.js</button>
+          <button type="button" id="btn-reset-data" class="rounded-xl border border-red-400/25 bg-red-500/10 px-3.5 py-2 text-xs font-bold text-red-300 hover:bg-red-500/20 mr-auto">إعادة ضبط البيانات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-blue-400/20 bg-[#060A13]/95 backdrop-blur-xl md:hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px);" aria-label="التنقل السفلي">
+    <div class="grid grid-cols-5 px-1 py-1.5">
+      <button type="button" data-tab-target="home" class="mobile-nav-btn active flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold text-slate-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+        <span class="nav-dot h-1 w-4 rounded-full bg-blue-400 opacity-0 transition"></span>
+      </button>
+      <button type="button" data-tab-target="live" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold text-slate-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <span>لايف</span>
+        <span class="nav-dot h-1 w-4 rounded-full bg-blue-400 opacity-0 transition"></span>
+      </button>
+      <button type="button" data-tab-target="youtube" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold text-slate-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>يوتيوب</span>
+        <span class="nav-dot h-1 w-4 rounded-full bg-blue-400 opacity-0 transition"></span>
+      </button>
+      <button type="button" data-tab-target="expressions" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold text-slate-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>مصطلحات</span>
+        <span class="nav-dot h-1 w-4 rounded-full bg-blue-400 opacity-0 transition"></span>
+      </button>
+      <button type="button" data-tab-target="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-bold text-slate-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>المزيد</span>
+        <span class="nav-dot h-1 w-4 rounded-full bg-blue-400 opacity-0 transition"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- In-Page Modal (Mastery Quiz & Confirmations) -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-3xl border border-blue-400/30 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-extrabold text-slate-100">تحدّي الفهم</h3>
+        <button type="button" id="btn-close-modal" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-300 hover:border-blue-400/40">إغلاق</button>
+      </div>
+      <div id="modal-body" class="space-y-3 text-sm text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl border border-blue-400/35 bg-[#0F1B33] px-4 py-2.5 text-xs font-bold text-blue-100 shadow-2xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Storage Helpers (sandbox-safe) ----------
+      const STORAGE_KEY = 'gemini_english_tutor_v1';
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      // ---------- Emotionally Intelligent Daily Messages (Arabic) ----------
+      const EMPATHY_MESSAGES = [
+        'خطوتك الصغيرة النهاردة أهم بكتير من الكمال. إنت مش متأخر عن حد — كل جملة بتقولها وكل مصطلح بتفهمه بيبني نسخة واثقة أكتر منك في الإنجليزي. خلّينا نكمل سوا ولو 10 دقايق بس!',
+        'طبيعي جداً تحس ساعات إن الكلام مش بيطلع بسرعة في المحادثة — ده مش معناه إنك ضعيف، ده معناه إن دماغك بيترجم. كل يوم بنتكلم فيه سوا، المسافة بين الفكرة واللسان بتصغر.',
+        'فاكر ليه بدأت؟ عشان تتكلم براحتك ومن غير توتر. مش لازم تكون مثالي النهاردة؛ المهم إنك موجود. افتح فيديو اليوم وخد منه مصطلح واحد بس وقوله بصوتك.',
+        'الاستمرار الهادئ بيغلب الحماس المؤقت. لو طاقتك النهاردة قليلة، ده طبيعي — خلّينا نعمل محادثة قصيرة دقيقتين على مستوى A2 ونحتفل إننا محافظين على سلسلتنا!',
+        'مفيش حد بيتعلم لغة من غير ما يغلط. كل غلطة بتعملها معايا هنا هي هدية بتخليني أصلّحلك الطريق للنسخة الطبيعية الأكتر. أنا معاك خطوة بخطوة.',
+        'إنت قطعت شوط حقيقي بمجرد إنك بتفكّر تفتح وتذاكر النهاردة. خُد نفس عميق، اختار مصطلح واحد تحبه، وجرّب تدخّله في جملة من حياتك اليومية.'
+      ];
+
+      // ---------- Starter Curated B1 Expressions ----------
+      const DEFAULT_EXPRESSIONS = [
+        { id: 'ex1', phrase: 'wrap up', meaning: 'ينهي أو يقفل الشغل / الكلام', example: "Let's wrap up this meeting before five.", tag: 'B1 Phrasal Verb', source: 'video', mastered: false },
+        { id: 'ex2', phrase: 'get the hang of it', meaning: 'ياخد على الحاجة ويفهم طريقتها', example: "Speaking felt hard at first, but I'm getting the hang of it.", tag: 'B1 Idiom', source: 'video', mastered: false },
+        { id: 'ex3', phrase: 'on the same page', meaning: 'متفقين وفاهمين نفس الفكرة', example: 'Just to make sure we are on the same page, we start Monday.', tag: 'B1 Idiom', source: 'video', mastered: false },
+        { id: 'ex4', phrase: 'take your time', meaning: 'خد وقتك على مهلك ومتستعجلش', example: "No rush at all, take your time to think of the right word.", tag: 'Daily Phrase', source: 'core', mastered: false },
+        { id: 'ex5', phrase: 'call it a day', meaning: 'نكتفي بكده النهاردة ونكمل بكرة', example: "We practiced for twenty minutes, let's call it a day.", tag: 'B1 Idiom', source: 'core', mastered: false },
+        { id: 'ex6', phrase: 'figure out', meaning: 'يفهم أو يلاقي حل لمشكلة', example: "I'm trying to figure out the best way to learn idioms.", tag: 'B1 Phrasal Verb', source: 'video', mastered: false },
+        { id: 'ex7', phrase: 'make sense', meaning: 'يكون منطقي ومفهوم', example: 'Your explanation really makes sense now.', tag: 'Daily Phrase', source: 'core', mastered: false },
+        { id: 'ex8', phrase: 'keep going', meaning: 'كمّل ومتوقفش', example: 'Even five minutes a day helps you keep going.', tag: 'Daily Phrase', source: 'core', mastered: false },
+        { id: 'ex9', phrase: 'in the long run', meaning: 'على المدى الطويل', example: 'Daily practice pays off in the long run.', tag: 'B1 Phrase', source: 'core', mastered: false },
+        { id: 'ex10', phrase: 'by the way', meaning: 'على فكرة (لتغيير أو إضافة موضوع)', example: 'By the way, did you watch today’s video?', tag: 'Daily Phrase', source: 'core', mastered: false },
+        { id: 'ex11', phrase: 'look forward to', meaning: 'يتشوق وينتظر بحماس', example: 'I look forward to chatting with you tomorrow.', tag: 'B1 Phrasal Verb', source: 'core', mastered: false },
+        { id: 'ex12', phrase: 'it depends', meaning: 'حسب الظروف / بيعتمد على كذا', example: 'It depends on how much free time I have today.', tag: 'Daily Phrase', source: 'core', mastered: false }
+      ];
+
+      // ---------- Starter Playlist (user can edit/replace anytime) ----------
+      const DEFAULT_PLAYLIST = [
+        {
+          id: 'vid1',
+          title: 'Day 1: Small Habits That Change Your English',
+          url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+          completed: false,
+          prepDate: '',
+          script: `Good morning everyone! Today I want to talk about how small daily habits help you speak naturally.
+At first, you might feel stuck or worried about making mistakes.
+But don't worry — once you practice for ten minutes every day, you start to get the hang of it.
+Before we wrap up, try to figure out one topic you genuinely enjoy talking about.
+If we are on the same page, pick three expressions from this talk and use them in a real sentence today!`
+        },
+        {
+          id: 'vid2',
+          title: 'Day 2: How to Sound More Natural in Everyday Chat',
+          url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          completed: false,
+          prepDate: '',
+          script: `In everyday English, native speakers rarely rely on single textbook words.
+Instead, they use short phrases that make sense in the moment.
+So take your time when you listen, and notice phrases like "by the way" or "it depends".
+In the long run, learning full sentences will help you keep going without translating in your head.`
+        }
+      ];
+
+      // ---------- Shadowing Sentences ----------
+      const SHADOW_SENTENCES = [
+        { en: "I didn't mean to put you on the spot, take your time.", ar: 'مكانش قصدي أحرجك، خد وقتك خالص.' },
+        { en: "Speaking felt hard at first, but I'm getting the hang of it.", ar: 'الكلام كان صعب في الأول، بس بدأت آخد عليه.' },
+        { en: "Just to make sure we are on the same page, let's review it once.", ar: 'عشان نتأكد إننا فاهمين نفس الفكرة، خلّينا نراجعها مرة.' },
+        { en: "In the long run, ten minutes every day really makes sense.", ar: 'على المدى الطويل، عشر دقايق كل يوم فعلاً منطقي ومفيد.' },
+        { en: "I'm trying to figure out a better way to remember idioms.", ar: 'بحاول ألاقي طريقة أحسن أفتكر بيها المصطلحات.' }
+      ];
+
+      // ---------- B1 Grammar Lessons ----------
+      const GRAMMAR_LESSONS = [
+        {
+          id: 'pp_vs_ps',
+          title: 'Present Perfect vs Past Simple',
+          summary: 'الفرق بين حدث خلص في وقت محدد في الماضي (Past Simple) وحدث مرتبط بالحاضر أو نتيجته مستمرة (Present Perfect).',
+          examples: [
+            { en: 'I watched the video yesterday.', ar: 'وقت محدد (yesterday) → Past Simple' },
+            { en: 'I have watched three videos so far this week.', ar: 'مستمر/مرتبط بالحاضر (so far) → Present Perfect' }
+          ],
+          quiz: {
+            question: 'Choose the best sentence:',
+            options: [
+              'I have seen that movie last night.',
+              'I saw that movie last night.',
+              'I have see that movie last night.'
+            ],
+            answer: 1,
+            explain: 'طالما فيه وقت محدد انتهى في الماضي (last night) نستخدم Past Simple: saw.'
+          }
+        },
+        {
+          id: 'cond_1_2',
+          title: 'First & Second Conditionals',
+          summary: 'الشرط الأول لموقف محتمل وواقعي، والشرط التاني لموقف تخيلي أو افتراضي في الحاضر.',
+          examples: [
+            { en: 'If I practice daily, I will speak faster.', ar: 'واقعي وممكن (If + present, will + verb)' },
+            { en: 'If I lived in London, I would talk to locals every day.', ar: 'تخيلي (If + past, would + verb)' }
+          ],
+          quiz: {
+            question: 'Complete: If I had more free time, I ___ a new language.',
+            options: ['will learn', 'would learn', 'learned'],
+            answer: 1,
+            explain: 'مع had (حالة افتراضية) بنستخدم would + المصدر: would learn.'
+          }
+        },
+        {
+          id: 'gerund_inf',
+          title: 'Gerund (-ing) vs Infinitive (to + verb)',
+          summary: 'بعض الأفعال والتعبيرات ييجي بعدها -ing زي (enjoy, look forward to, keep) وبعضها ييجي بعدها to + المصدر زي (decide, want, hope).',
+          examples: [
+            { en: 'I look forward to hearing from you.', ar: 'بعد look forward to لازم -ing مش مصدر!' },
+            { en: 'I decided to practice for 15 minutes today.', ar: 'بعد decide نستخدم to + verb.' }
+          ],
+          quiz: {
+            question: 'Pick the correct sentence:',
+            options: [
+              'I look forward to meet you.',
+              'I look forward to meeting you.',
+              'I enjoy to practice English.'
+            ],
+            answer: 1,
+            explain: 'الـ to في look forward to حرف جر، فبييجي بعدها الفعل مضاف له -ing: meeting.'
+          }
+        },
+        {
+          id: 'used_to',
+          title: 'Used to vs Be used to',
+          summary: 'used to + مصدر لعادة قديمة بطّلتها، أما be used to + -ing معناها متعوّد على حاجة دلوقتي.',
+          examples: [
+            { en: 'I used to translate every word in my head.', ar: 'عادة قديمة كنت بعملها.' },
+            { en: "I'm used to listening to English videos now.", ar: 'متعوّد عليها حالياً.' }
+          ],
+          quiz: {
+            question: 'Now I am used to ___ English podcasts every morning.',
+            options: ['listen', 'listening', 'listened'],
+            answer: 1,
+            explain: 'بعد am used to نستخدم الفعل بـ -ing: listening.'
+          }
+        }
+      ];
+
+      // ---------- Initial App State ----------
+      const saved = loadState();
+      const state = saved || {
+        activeTab: 'home',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        auto4am: true,
+        lastPrepDate: '',
+        streak: 1,
+        totalDays: 1,
+        lastCheckinDate: todayISO(),
+        motivationIndex: 0,
+        customMotivation: '',
+        customMotivationDate: '',
+        playlist: DEFAULT_PLAYLIST,
+        currentVideoId: DEFAULT_PLAYLIST[0].id,
+        expressions: DEFAULT_EXPRESSIONS,
+        exprFilter: 'all',
+        exprViewMode: 'flashcard',
+        fcIndex: 0,
+        liveTopic: 'video',
+        chatHistory: [],
+        shadowIndex: 0,
+        grammarIndex: 0,
+        autoSpeak: true,
+        voiceSpeed: 0.9
+      };
+
+      // Normalize missing fields if upgrading
+      if (!state.playlist || !state.playlist.length) state.playlist = DEFAULT_PLAYLIST;
+      if (!state.expressions || !state.expressions.length) state.expressions = DEFAULT_EXPRESSIONS;
+      if (!state.currentVideoId) state.currentVideoId = state.playlist[0].id;
+      if (typeof state.voiceSpeed !== 'number') state.voiceSpeed = 0.9;
+
+      // ---------- UI Helpers ----------
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('تم النسخ بنجاح!'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('تم النسخ بنجاح!'); } catch (e) { showToast('انسخ النص يدوياً'); }
+        document.body.removeChild(ta);
+      }
+
+      function openModal(title, htmlContent) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = htmlContent;
+        const m = document.getElementById('app-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeModal() {
+        const m = document.getElementById('app-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('app-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'app-modal') closeModal();
+      });
+
+      // ---------- Speech Synthesis (TTS) ----------
+      function speakEnglish(text, rateOverride) {
+        if (!('speechSynthesis' in window)) {
+          showToast('المتصفح لا يدعم النطق الصوتي');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = rateOverride || state.voiceSpeed || 0.9;
+          const voices = window.speechSynthesis.getVoices();
+          const preferred = voices.find(v => /en-US/i.test(v.lang) && /Google|Samantha|Aria|Natural/i.test(v.name))
+            || voices.find(v => /en-US/i.test(v.lang))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // ---------- Extract YouTube Video ID ----------
+      function extractYouTubeId(url) {
+        if (!url) return null;
+        const patterns = [
+          /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+          /[?&]v=([A-Za-z0-9_-]{11})/
+        ];
+        for (const p of patterns) {
+          const m = url.match(p);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      }
+
+      // ---------- Current Video Helpers ----------
+      function getTodayVideo() {
+        const found = state.playlist.find(v => !v.completed);
+        return found || state.playlist[0];
+      }
+      function getActiveVideo() {
+        return state.playlist.find(v => v.id === state.currentVideoId) || getTodayVideo();
+      }
+
+      // ---------- Gemini API Caller ----------
+      async function callGemini(prompt, systemInstruction, mediaPart) {
+        if (!state.apiKey) return null;
+        const model = state.model || 'gemini-2.5-flash';
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const parts = [{ text: prompt }];
+        if (mediaPart) parts.push(mediaPart);
+        const body = {
+          contents: [{ role: 'user', parts }]
+        };
+        if (systemInstruction) {
+          body.systemInstruction = { parts: [{ text: systemInstruction }] };
+        }
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`API Error (${res.status}): ${errText.slice(0, 140)}`);
+        }
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      }
+
+      // ---------- Streak & Daily Check-in ----------
+      function updateHeaderAndStats() {
+        const masteredCount = state.expressions.filter(e => e.mastered).length;
+        document.getElementById('header-streak-count').textContent = state.streak;
+        document.getElementById('stat-streak').textContent = state.streak;
+        document.getElementById('stat-total-days').textContent = state.totalDays;
+        document.getElementById('stat-mastered').textContent = masteredCount;
+
+        const apiStatus = document.getElementById('header-api-status');
+        apiStatus.textContent = state.apiKey
+          ? `متصل لايف بـ Gemini (${state.model})`
+          : 'وضع التدريب الذكي جاهز (أضف API في الإعدادات)';
+
+        const today = new Date();
+        document.getElementById('daily-date-label').textContent = today.toLocaleDateString('ar-EG', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        const btnCheckin = document.getElementById('btn-checkin-today');
+        if (state.lastCheckinDate === todayISO()) {
+          btnCheckin.textContent = '✓ تم تسجيل يومك النهاردة';
+          btnCheckin.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+          btnCheckin.classList.add('bg-teal-600/80', 'border', 'border-teal-400/40');
+        } else {
+          btnCheckin.textContent = 'سجّل حضور النهاردة';
+          btnCheckin.classList.add('bg-blue-600', 'hover:bg-blue-500');
+          btnCheckin.classList.remove('bg-teal-600/80', 'border', 'border-teal-400/40');
+        }
+
+        // Daily message
+        const msgEl = document.getElementById('daily-empathy-message');
+        if (state.customMotivation && state.customMotivationDate === todayISO()) {
+          msgEl.textContent = state.customMotivation;
+        } else {
+          msgEl.textContent = EMPATHY_MESSAGES[state.motivationIndex % EMPATHY_MESSAGES.length];
+        }
+
+        // Today video card
+        const todayVid = getTodayVideo();
+        const completedCount = state.playlist.filter(v => v.completed).length;
+        const pct = state.playlist.length ? Math.round((completedCount / state.playlist.length) * 100) : 0;
+        document.getElementById('home-today-video-title').textContent = todayVid ? todayVid.title : 'أضف أول فيديو لقائمتك';
+        document.getElementById('home-today-video-meta').textContent = todayVid && todayVid.script
+          ? 'الاسكريبت متاح ومجهّز لاستخراج المصطلحات والمحادثة اللايف.'
+          : 'افتح قسم اليوتيوب للصق الاسكريبت أو تفريغه.';
+        document.getElementById('home-playlist-progress-text').textContent = `${completedCount} / ${state.playlist.length} فيديو`;
+        document.getElementById('home-playlist-progress-bar').style.width = `${pct}%`;
+        document.getElementById('home-prep-status').textContent = state.lastPrepDate === todayISO() ? 'مُجهّز اليوم ✓' : 'قيد الانتظار';
+      }
+
+      document.getElementById('btn-checkin-today').addEventListener('click', () => {
+        const t = todayISO();
+        if (state.lastCheckinDate === t) {
+          showToast('إنت مسجّل حضورك النهاردة بالفعل — ممتاز!');
+          return;
+        }
+        const prev = new Date(state.lastCheckinDate + 'T00:00:00');
+        const curr = new Date(t + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        state.streak = diffDays === 1 ? state.streak + 1 : 1;
+        state.totalDays += 1;
+        state.lastCheckinDate = t;
+        saveState();
+        updateHeaderAndStats();
+        showToast(`عاش! سلسلتك وصلت ${state.streak} يوم متتالي`);
+      });
+
+      document.getElementById('btn-refresh-motivation').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-refresh-motivation');
+        if (state.apiKey) {
+          btn.disabled = true;
+          btn.textContent = 'جاري الكتابة...';
+          try {
+            const prompt = `اكتب رسالة تحفيزية قصيرة (2-3 جمل فقط) باللهجة المصرية الدافئة باستخدام الذكاء العاطفي لطالب إنجليزي مستواه B1 قواعد و A2 محادثة. عدد أيامه المتتالية ${state.streak} يوم. ذكّره بلطف إنه يستحق يكمل ويفكّره ليه الاستمرار أهم من الكمال.`;
+            const text = await callGemini(prompt, 'أنت معلم إنجليزي دافئ وذكي عاطفياً تتحدث بالمصرية البسيطة.');
+            if (text) {
+              state.customMotivation = text.trim();
+              state.customMotivationDate = todayISO();
+              saveState();
+              updateHeaderAndStats();
+              showToast('رسالة جديدة مخصوصة ليك من Gemini');
+            }
+          } catch (e) {
+            state.motivationIndex = (state.motivationIndex + 1) % EMPATHY_MESSAGES.length;
+            state.customMotivation = '';
+            saveState();
+            updateHeaderAndStats();
+            showToast('تعذر الاتصال بـ API — تم عرض رسالة جاهزة');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'رسالة تحفيزية جديدة';
+          }
+        } else {
+          state.motivationIndex = (state.motivationIndex + 1) % EMPATHY_MESSAGES.length;
+          state.customMotivation = '';
+          saveState();
+          updateHeaderAndStats();
+        }
+      });
+
+      // ---------- Tab Navigation ----------
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-view').forEach(el => {
+          el.classList.toggle('active', el.id === `tab-${tabId}`);
+        });
+        document.querySelectorAll('[data-tab-target]').forEach(btn => {
+          const isNav = btn.classList.contains('nav-btn') || btn.classList.contains('mobile-nav-btn');
+          if (isNav) {
+            btn.classList.toggle('active', btn.dataset.tabTarget === tabId);
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabId === 'youtube') renderYouTubeSection();
+        if (tabId === 'expressions') renderExpressionsSection();
+        if (tabId === 'grammar') renderGrammarSection();
+        if (tabId === 'live') renderChatSection();
+        if (tabId === 'settings') renderAutomationPreview('instinct-prompt');
+        saveState();
+      }
+
+      document.querySelectorAll('[data-tab-target]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tabTarget));
+      });
+
+      document.getElementById('btn-home-talk-video').addEventListener('click', () => {
+        state.liveTopic = 'video';
+        switchTab('live');
+      });
+
+      // ---------- 4:00 AM Daily Auto-Prep Logic ----------
+      async function runDailyPrep(manual = false) {
+        const vid = getTodayVideo();
+        if (!vid) {
+          if (manual) showToast('أضف فيديو الأول في قائمة التشغيل');
+          return;
+        }
+        const statusEl = document.getElementById('home-prep-status');
+        statusEl.textContent = 'جاري التجهيز...';
+        if (manual) showToast('جاري تجهيز درس النهاردة...');
+
+        if (vid.script && vid.script.trim()) {
+          await extractIdiomsFromScript(vid.script, !manual);
+        }
+        state.lastPrepDate = todayISO();
+        vid.prepDate = todayISO();
+        saveState();
+        updateHeaderAndStats();
+        if (manual) showToast('تم تجهيز فيديو اليوم ومصطلحاته بنجاح ✓');
+      }
+
+      document.getElementById('btn-run-4am-prep').addEventListener('click', () => runDailyPrep(true));
+
+      function checkAuto4amPrep() {
+        const now = new Date();
+        if (state.auto4am && now.getHours() >= 4 && state.lastPrepDate !== todayISO()) {
+          runDailyPrep(false);
+        }
+      }
+
+      // ---------- LIVE TALK SECTION ----------
+      function getTargetExpressionsForChat() {
+        const fromVid = state.expressions.filter(e => e.source === 'video' && !e.mastered).slice(0, 4);
+        const list = fromVid.length ? fromVid : state.expressions.slice(0, 4);
+        return list.map(e => e.phrase);
+      }
+
+      function ensureInitialGreeting() {
+        if (state.chatHistory.length > 0) return;
+        const vid = getTodayVideo();
+        const targets = getTargetExpressionsForChat();
+        const greeting = state.liveTopic === 'video' && vid
+          ? `Hi! I'm Gemini, your English tutor. Today we'll talk about "${vid.title}" at a comfortable A2 level. Try to use "${targets[0] || 'get the hang of it'}" when you reply! What part of this topic sounds most interesting to you?`
+          : `Hi! I'm Gemini, your live English coach. We'll keep it simple and natural (A2 level) and sneak in useful B1 expressions. Tell me: how is your day going so far?`;
+        state.chatHistory.push({
+          role: 'gemini',
+          en: greeting,
+          ar: 'أهلاً بيك! رد عليا بجملة إنجليزي بسيطة بصوتك أو بالكتابة، وأنا هصححلك وأساعدك تتكلم بشكل طبيعي أكتر.',
+          tip: ''
+        });
+      }
+
+      function renderChatSection() {
+        ensureInitialGreeting();
+        document.getElementById('live-target-expressions-list').textContent = getTargetExpressionsForChat().join(' • ');
+
+        document.querySelectorAll('.topic-chip').forEach(chip => {
+          const active = chip.dataset.topic === state.liveTopic;
+          chip.classList.toggle('border-blue-400/35', active);
+          chip.classList.toggle('bg-blue-500/20', active);
+          chip.classList.toggle('text-blue-200', active);
+          chip.classList.toggle('border-slate-700', !active);
+          chip.classList.toggle('bg-[#080F1D]', !active);
+          chip.classList.toggle('text-slate-300', !active);
+        });
+
+        const box = document.getElementById('chat-messages');
+        box.innerHTML = state.chatHistory.map((m, idx) => {
+          if (m.role === 'user') {
+            return `
+              <div class="flex justify-start">
+                <div class="max-w-[85%] rounded-2xl rounded-tr-sm border border-blue-400/30 bg-blue-600/25 px-3.5 py-2.5 text-sm text-slate-100 ltr">
+                  ${escapeHtml(m.en)}
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[92%] space-y-1.5 rounded-2xl rounded-tl-sm border border-blue-400/20 bg-[#0F1B33] px-3.5 py-3">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-sm font-medium leading-relaxed text-slate-100 ltr">${escapeHtml(m.en)}</p>
+                  <button type="button" data-speak-idx="${idx}" class="shrink-0 rounded-lg border border-blue-400/25 bg-blue-500/10 px-2 py-1 text-[10px] font-bold text-blue-300 hover:bg-blue-500/20" title="اسمع النطق">🔊</button>
+                </div>
+                ${m.tip ? `<div class="rounded-xl border border-amber-400/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">${escapeHtml(m.tip)}</div>` : ''}
+                ${m.ar ? `<p class="text-[11px] text-slate-400 border-t border-slate-800 pt-1.5">${escapeHtml(m.ar)}</p>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        box.querySelectorAll('[data-speak-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.chatHistory[Number(btn.dataset.speakIdx)];
+            if (m) speakEnglish(m.en);
+          });
+        });
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function generateLocalTutorReply(userText) {
+        const lower = userText.toLowerCase();
+        const targets = getTargetExpressionsForChat();
+        const usedTarget = targets.find(t => lower.includes(t.toLowerCase()));
+        let tip = '';
+
+        // Gentle common grammar checks for A2/B1 learners
+        if (/\bi am agree\b/i.test(userText)) {
+          tip = 'تصحيح لطيف: قول "I agree" بدل "I am agree" (من غير am).';
+        } else if (/\bi go yesterday\b|\byesterday i go\b/i.test(userText)) {
+          tip = 'تصحيح لطيف: مع yesterday استخدم الماضي "I went" بدل "I go".';
+        } else if (/\bmore better\b/i.test(userText)) {
+          tip = 'تصحيح لطيف: "better" لوحدها كفاية من غير "more".';
+        } else if (/\bi want to learning\b|\blook forward to meet\b/i.test(userText)) {
+          tip = 'تصحيح لطيف: بعد want to استخدم المصدر، وبعد look forward to استخدم -ing.';
+        } else if (usedTarget) {
+          tip = `ممتاز! استخدمت التعبير "${usedTarget}" صح تماماً في جملة طبيعية.`;
+        } else if (userText.trim().split(/\s+/).length <= 3) {
+          tip = 'حاول تطوّل الجملة شوية عشان تتدرب على الطلاقة (مثال: أضف because أو so).';
+        }
+
+        let en = '';
+        let ar = '';
+        if (/idiom|expression/i.test(lower)) {
+          const pick = state.expressions[Math.floor(Math.random() * state.expressions.length)];
+          en = `Sure! A super common one is "${pick.phrase}". For example: "${pick.example}" Can you try using it in a sentence about your day?`;
+          ar = `معناه: "${pick.meaning}". جرّب تدخله في جملة من عندك!`;
+        } else if (/simpler|a2/i.test(lower)) {
+          en = `No problem! Let's keep it simple: What did you do today? Tell me in two short sentences.`;
+          ar = 'ببساطة أكتر: عملت إيه النهاردة في جملتين قصيرين؟';
+        } else if (/natural/i.test(lower)) {
+          en = `To sound more natural, you can say: "I'm slowly getting the hang of it." Short phrases like this make you sound confident!`;
+          ar = 'عبارة "getting the hang of it" طبيعية جداً وأفضل من الكلام الحرفي.';
+        } else if (/test/i.test(lower)) {
+          const pick = state.expressions[Math.floor(Math.random() * Math.min(6, state.expressions.length))];
+          en = `Quick challenge! How would you use "${pick.phrase}" in a real-life sentence?`;
+          ar = `تحدّي سريع: لو عارف معنى "${pick.phrase}" (${pick.meaning})، اكتبه أو قوله في جملة.`;
+        } else {
+          const followUps = [
+            `That's clear! I like how you expressed that. Can you tell me one more detail about it? Try using "${targets[0] || 'make sense'}" if you can.`,
+            `Good job! That makes total sense. What happened next? Or how did you feel about it?`,
+            `Nice! You're getting the hang of speaking freely. Let's go one step further: why is that important to you?`
+          ];
+          en = followUps[state.chatHistory.length % followUps.length];
+          ar = 'شغّال كويس جداً! (أضف مفتاح Gemini API من الإعدادات عشان أرد عليك بحرية كاملة وبذكاء لايف.)';
+        }
+
+        return { role: 'gemini', en, ar, tip };
+      }
+
+      async function sendChatMessage(text) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        state.chatHistory.push({ role: 'user', en: clean });
+        document.getElementById('chat-input').value = '';
+        renderChatSection();
+
+        const vid = getTodayVideo();
+        const targets = getTargetExpressionsForChat();
+
+        let reply = null;
+        if (state.apiKey) {
+          try {
+            const sys = `You are Gemini, a warm, encouraging live English tutor for an Egyptian Arabic speaker.
+Learner level: Grammar/Vocab B1, Speaking A2.
+Topic: ${state.liveTopic === 'video' && vid ? vid.title : state.liveTopic}.
+Target expressions to naturally weave in and check mastery: ${targets.join(', ')}.
+Rules:
+1) Reply mainly in natural, clear A2 English (2-3 short sentences max so it's easy to listen to).
+2) Gently correct any grammar/phrasing mistake the user made in a short Arabic line.
+3) Return STRICT JSON ONLY: {"en": "...", "tip": "تصحيح لطيف أو اقتراح تعبير طبيعي بالعربي أو فارغ", "ar": "ترجمة/توجيه قصير جداً بالعربي"}`;
+            const hist = state.chatHistory.slice(-6).map(m => `${m.role === 'user' ? 'Student' : 'Gemini'}: ${m.en}`).join('\n');
+            const raw = await callGemini(`Conversation so far:\n${hist}\n\nRespond to the student's latest line as JSON only.`, sys);
+            const match = raw && raw.match(/\{[\s\S]*\}/);
+            if (match) {
+              const parsed = JSON.parse(match[0]);
+              reply = {
+                role: 'gemini',
+                en: parsed.en || raw,
+                tip: parsed.tip || '',
+                ar: parsed.ar || ''
+              };
+            } else if (raw) {
+              reply = { role: 'gemini', en: raw.trim(), tip: '', ar: '' };
+            }
+          } catch (e) {
+            showToast('تعذر الاتصال بـ Gemini API — تم استخدام الوضع التدريبي');
+          }
+        }
+
+        if (!reply) reply = generateLocalTutorReply(clean);
+        state.chatHistory.push(reply);
+        saveState();
+        renderChatSection();
+        if (state.autoSpeak) speakEnglish(reply.en);
+      }
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendChatMessage(document.getElementById('chat-input').value);
+      });
+
+      document.querySelectorAll('.quick-reply-btn').forEach(btn => {
+        btn.addEventListener('click', () => sendChatMessage(btn.dataset.quickReply));
+      });
+
+      document.querySelectorAll('.topic-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.liveTopic = chip.dataset.topic;
+          state.chatHistory = [];
+          saveState();
+          renderChatSection();
+        });
+      });
+
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        state.chatHistory = [];
+        saveState();
+        renderChatSection();
+      });
+
+      document.getElementById('toggle-auto-speak').addEventListener('change', (e) => {
+        state.autoSpeak = e.target.checked;
+        saveState();
+      });
+      document.getElementById('voice-speed-select').addEventListener('change', (e) => {
+        state.voiceSpeed = parseFloat(e.target.value) || 0.9;
+        saveState();
+      });
+
+      // Speech Recognition (Live Mic)
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let activeRec = null;
+      let micMode = 'chat'; // 'chat' or 'shadow'
+
+      function stopActiveMic() {
+        if (activeRec) {
+          try { activeRec.stop(); } catch (e) {}
+          activeRec = null;
+        }
+        document.getElementById('btn-mic-toggle').classList.remove('mic-pulse', 'bg-blue-600', 'text-white');
+        document.getElementById('btn-shadow-record').classList.remove('mic-pulse');
+        document.getElementById('mic-status-bar').classList.add('hidden');
+        document.getElementById('mic-status-bar').classList.remove('flex');
+      }
+
+      function startMic(mode) {
+        if (!SpeechRecognition) {
+          showToast('متصفحك لا يدعم المايك مباشرة — جرّب Chrome أو اكتب رسالتك');
+          return;
+        }
+        if (activeRec) {
+          stopActiveMic();
+          return;
+        }
+        micMode = mode;
+        const rec = new SpeechRecognition();
+        rec.lang = 'en-US';
+        rec.interimResults = true;
+        rec.continuous = false;
+        activeRec = rec;
+
+        if (mode === 'chat') {
+          document.getElementById('btn-mic-toggle').classList.add('mic-pulse', 'bg-blue-600', 'text-white');
+          document.getElementById('mic-status-bar').classList.remove('hidden');
+          document.getElementById('mic-status-bar').classList.add('flex');
+          document.getElementById('mic-status-text').textContent = 'أنا سامعك... اتكلم إنجليزي دلوقتي';
+        } else {
+          document.getElementById('btn-shadow-record').classList.add('mic-pulse');
+          showToast('اتكلم الآن — جاري الاستماع لنطقك...');
+        }
+
+        let finalTranscript = '';
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t + ' ';
+            else interim += t;
+          }
+          if (mode === 'chat') {
+            document.getElementById('chat-input').value = (finalTranscript + interim).trim();
+          }
+        };
+        rec.onerror = () => {
+          showToast('مقدرناش نلقط الصوت — تأكد من إذن المايك');
+          stopActiveMic();
+        };
+        rec.onend = () => {
+          const text = finalTranscript.trim();
+          stopActiveMic();
+          if (!text) return;
+          if (micMode === 'chat') {
+            sendChatMessage(text);
+          } else {
+            evaluateShadowing(text);
+          }
+        };
+        try { rec.start(); } catch (e) { stopActiveMic(); }
+      }
+
+      document.getElementById('btn-mic-toggle').addEventListener('click', () => startMic('chat'));
+      document.getElementById('btn-stop-mic').addEventListener('click', stopActiveMic);
+
+      // ---------- YOUTUBE & SCRIPT SECTION ----------
+      function renderYouTubeSection() {
+        const vid = getActiveVideo();
+        const iframe = document.getElementById('yt-iframe');
+        const emptyEl = document.getElementById('yt-empty-player');
+        if (vid && vid.url) {
+          const ytId = extractYouTubeId(vid.url);
+          if (ytId) {
+            const embedUrl = `https://www.youtube.com/embed/${ytId}?rel=0`;
+            if (iframe.src !== embedUrl) iframe.src = embedUrl;
+            emptyEl.classList.add('hidden');
+            // Update fallback tool links with video URL
+            document.getElementById('alt-downsub-link').href = `https://downsub.com/?url=${encodeURIComponent(vid.url)}`;
+            document.getElementById('alt-yttrans-link').href = `https://youtubetranscript.com/?v=${ytId}`;
+          } else {
+            iframe.src = '';
+            emptyEl.classList.remove('hidden');
+          }
+          document.getElementById('yt-url-input').value = vid.url;
+          document.getElementById('script-raw-textarea').value = vid.script || '';
+          renderScriptLines(vid.script || '');
+        } else {
+          iframe.src = '';
+          emptyEl.classList.remove('hidden');
+          renderScriptLines('');
+        }
+
+        renderExtractedIdioms();
+        renderPlaylist();
+      }
+
+      function renderScriptLines(rawScript) {
+        const container = document.getElementById('script-lines-container');
+        const cleaned = (rawScript || '')
+          .replace(/\d+\s*\r?\n\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[.,]\d{3}/g, '')
+          .replace(/WEBVTT/g, '')
+          .split(/\r?\n|(?<=[.!?])\s+/)
+          .map(s => s.trim())
+          .filter(s => s.length > 2);
+
+        if (!cleaned.length) {
+          container.innerHTML = `
+            <div class="p-4 text-center text-xs text-slate-400" dir="rtl">
+              لسه مفيش اسكريبت للفيديو ده. اضغط <strong>«لصق / تعديل»</strong> فوق عشان تلصق النص أو ترفع ملف SRT/TXT أو تفرّغ مقطع صوتي بـ Gemini.
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = cleaned.map((line, i) => `
+          <div class="script-line flex items-start justify-between gap-2 rounded-xl border border-transparent px-2.5 py-1.5 text-xs leading-relaxed text-slate-200 cursor-pointer" data-line="${escapeHtml(line)}">
+            <span><span class="mr-1.5 text-[10px] font-bold text-blue-400/70">${i + 1}</span>${escapeHtml(line)}</span>
+            <button type="button" class="save-line-btn shrink-0 rounded-md border border-blue-400/25 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-300 hover:bg-blue-500/25" data-save-line="${escapeHtml(line)}" title="احفظ كجملة للمراجعة">+</button>
+          </div>`).join('');
+
+        container.querySelectorAll('.script-line').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.save-line-btn')) return;
+            speakEnglish(row.dataset.line);
+          });
+        });
+        container.querySelectorAll('.save-line-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const phrase = btn.dataset.saveLine;
+            state.expressions.unshift({
+              id: 'ex_' + Date.now(),
+              phrase,
+              meaning: 'جملة محفوظة من الفيديو (عدّل معناها أو اسأل Gemini)',
+              example: phrase,
+              tag: 'From Script',
+              source: 'video',
+              mastered: false
+            });
+            saveState();
+            renderExtractedIdioms();
+            showToast('تم حفظ الجملة في بنك المصطلحات ✓');
+          });
+        });
+      }
+
+      function renderExtractedIdioms() {
+        const videoExprs = state.expressions.filter(e => e.source === 'video');
+        document.getElementById('extracted-count-badge').textContent = `${videoExprs.length} مصطلح`;
+        const box = document.getElementById('extracted-idioms-list');
+        if (!videoExprs.length) {
+          box.innerHTML = `<p class="text-xs text-slate-400 col-span-full">اضغط «استخراج المصطلحات من الاسكريبت» لاستخراج التعبيرات الشائعة من فيديو اليوم.</p>`;
+          return;
+        }
+        box.innerHTML = videoExprs.slice(0, 6).map(ex => `
+          <div class="rounded-2xl border border-blue-400/20 bg-[#0B1426] p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-blue-200 ltr">${escapeHtml(ex.phrase)}</span>
+              <button type="button" class="text-[11px] text-blue-300 hover:text-blue-200" data-say="${escapeHtml(ex.phrase)}">🔊</button>
+            </div>
+            <p class="text-xs text-slate-300">${escapeHtml(ex.meaning)}</p>
+            <p class="text-[11px] text-slate-400 ltr">${escapeHtml(ex.example || '')}</p>
+          </div>`).join('');
+
+        box.querySelectorAll('[data-say]').forEach(btn => {
+          btn.addEventListener('click', () => speakEnglish(btn.dataset.say));
+        });
+      }
+
+      async function extractIdiomsFromScript(scriptText, silent = false) {
+        if (!scriptText || !scriptText.trim()) {
+          if (!silent) showToast('حط الاسكريبت الأول عشان نستخرج منه المصطلحات');
+          return;
+        }
+        if (state.apiKey) {
+          try {
+            if (!silent) showToast('Gemini بيستخرج المصطلحات الشائعة...');
+            const prompt = `Extract 4 to 6 common everyday English idioms, phrasal verbs, or useful B1 expressions from this transcript. Return STRICT JSON ARRAY ONLY:
+[{"phrase": "...", "meaning": "المعنى الطبيعي بالمصري", "example": "A simple B1 example sentence"}]
+Transcript:\n${scriptText.slice(0, 4500)}`;
+            const raw = await callGemini(prompt, 'You are an expert English tutor helping an Arabic B1/A2 learner.');
+            const match = raw && raw.match(/\[[\s\S]*\]/);
+            if (match) {
+              const items = JSON.parse(match[0]);
+              items.forEach(item => {
+                if (item.phrase && !state.expressions.some(e => e.phrase.toLowerCase() === item.phrase.toLowerCase())) {
+                  state.expressions.unshift({
+                    id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    phrase: item.phrase,
+                    meaning: item.meaning || '',
+                    example: item.example || '',
+                    tag: 'From Video',
+                    source: 'video',
+                    mastered: false
+                  });
+                }
+              });
+              saveState();
+              renderExtractedIdioms();
+              updateHeaderAndStats();
+              if (!silent) showToast(`تم استخراج ${items.length} مصطلح شائع من الفيديو!`);
+              return;
+            }
+          } catch (e) {
+            if (!silent) showToast('تعذر الاتصال بـ API — تم المسح المحلي للأسكريبت');
+          }
+        }
+
+        // Local phrase matcher fallback
+        const known = ['wrap up', 'get the hang of it', 'on the same page', 'figure out', 'make sense', 'take your time', 'by the way', 'in the long run', 'keep going', 'it depends', 'look forward to', 'call it a day'];
+        const lower = scriptText.toLowerCase();
+        let foundCount = 0;
+        known.forEach(k => {
+          if (lower.includes(k)) {
+            const existing = state.expressions.find(e => e.phrase.toLowerCase() === k);
+            if (existing) {
+              existing.source = 'video';
+              foundCount++;
+            }
+          }
+        });
+        saveState();
+        renderExtractedIdioms();
+        if (!silent) showToast(foundCount ? `لقينا ${foundCount} مصطلح شائع في الاسكريبت!` : 'أضف مفتاح Gemini API لاستخراج أي مصطلحات جديدة تلقائياً');
+      }
+
+      function renderPlaylist() {
+        const completed = state.playlist.filter(v => v.completed).length;
+        document.getElementById('playlist-summary-badge').textContent = `${completed} / ${state.playlist.length}`;
+        const container = document.getElementById('playlist-items-container');
+        container.innerHTML = state.playlist.map((vid, idx) => {
+          const isCurrent = vid.id === state.currentVideoId;
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 transition ${isCurrent ? 'border-blue-400/50 bg-blue-500/12' : 'border-blue-400/15 bg-[#080F1D]'}">
+              <button type="button" data-select-vid="${vid.id}" class="flex flex-1 items-center gap-3 text-right min-w-[200px]">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${vid.completed ? 'bg-teal-500/20 text-teal-300' : 'bg-blue-500/15 text-blue-300'}">${vid.completed ? '✓' : idx + 1}</span>
+                <div>
+                  <p class="text-xs font-bold text-slate-100">${escapeHtml(vid.title)}</p>
+                  <p class="text-[10px] text-slate-400 ltr">${escapeHtml(vid.url.slice(0, 48))}${vid.url.length > 48 ? '...' : ''}</p>
+                </div>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-toggle-vid="${vid.id}" class="rounded-lg border px-2.5 py-1 text-[10px] font-bold ${vid.completed ? 'border-teal-400/35 bg-teal-500/15 text-teal-300' : 'border-slate-700 bg-slate-800 text-slate-300'}">${vid.completed ? 'مكتمل' : 'علّم مكتمل'}</button>
+                <button type="button" data-del-vid="${vid.id}" class="rounded-lg border border-red-400/25 bg-red-500/10 px-2 py-1 text-[10px] font-bold text-red-300 hover:bg-red-500/20">حذف</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-select-vid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.currentVideoId = btn.dataset.selectVid;
+            saveState();
+            renderYouTubeSection();
+          });
+        });
+        container.querySelectorAll('[data-toggle-vid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = state.playlist.find(x => x.id === btn.dataset.toggleVid);
+            if (v) {
+              v.completed = !v.completed;
+              saveState();
+              renderPlaylist();
+              updateHeaderAndStats();
+            }
+          });
+        });
+        container.querySelectorAll('[data-del-vid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.playlist.length <= 1) {
+              showToast('لازم يفضل فيديو واحد على الأقل في القائمة');
+              return;
+            }
+            state.playlist = state.playlist.filter(x => x.id !== btn.dataset.delVid);
+            if (state.currentVideoId === btn.dataset.delVid) state.currentVideoId = state.playlist[0].id;
+            saveState();
+            renderYouTubeSection();
+            updateHeaderAndStats();
+          });
+        });
+      }
+
+      document.getElementById('yt-load-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('yt-url-input').value.trim();
+        const ytId = extractYouTubeId(url);
+        if (!ytId) {
+          showToast('الرابط مش واضح — تأكد إنه رابط فيديو يوتيوب صحيح');
+          return;
+        }
+        const existing = state.playlist.find(v => extractYouTubeId(v.url) === ytId);
+        if (existing) {
+          state.currentVideoId = existing.id;
+        } else {
+          const newVid = {
+            id: 'vid_' + Date.now(),
+            title: `فيديو يوتيوب (${ytId})`,
+            url,
+            completed: false,
+            prepDate: '',
+            script: ''
+          };
+          state.playlist.unshift(newVid);
+          state.currentVideoId = newVid.id;
+        }
+        saveState();
+        renderYouTubeSection();
+        updateHeaderAndStats();
+        showToast('تم عرض الفيديو بنجاح!');
+      });
+
+      document.getElementById('btn-toggle-script-edit').addEventListener('click', () => {
+        document.getElementById('script-editor-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-save-script').addEventListener('click', () => {
+        const vid = getActiveVideo();
+        if (!vid) return;
+        vid.script = document.getElementById('script-raw-textarea').value;
+        saveState();
+        renderScriptLines(vid.script);
+        document.getElementById('script-editor-box').classList.add('hidden');
+        showToast('تم حفظ وعرض الاسكريبت!');
+      });
+
+      document.getElementById('script-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const vid = getActiveVideo();
+          if (!vid) return;
+          vid.script = String(reader.result || '');
+          document.getElementById('script-raw-textarea').value = vid.script;
+          saveState();
+          renderScriptLines(vid.script);
+          showToast(`تم استيراد ${file.name} بنجاح!`);
+        };
+        reader.readAsText(file);
+      });
+
+      // Audio File Transcription via Gemini Multimodal API
+      document.getElementById('audio-transcribe-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const st = document.getElementById('transcribe-status');
+        st.classList.remove('hidden');
+        if (!state.apiKey) {
+          st.textContent = 'أضف مفتاح Gemini API في قسم الإعدادات الأول لتفريغ الصوت تلقائياً.';
+          return;
+        }
+        st.textContent = `جاري تفريغ الملف الصوتي (${file.name}) عبر Gemini...`;
+        try {
+          const b64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const mime = file.type || 'audio/mp3';
+          const transcript = await callGemini(
+            'Transcribe this English audio verbatim. Output ONLY the untranslated English transcript with clean punctuation and line breaks. Do not translate or add commentary.',
+            null,
+            { inlineData: { mimeType: mime, data: b64 } }
+          );
+          if (transcript) {
+            const vid = getActiveVideo();
+            if (vid) {
+              vid.script = transcript.trim();
+              document.getElementById('script-raw-textarea').value = vid.script;
+              saveState();
+              renderScriptLines(vid.script);
+            }
+            st.textContent = '✓ تم تفريغ الصوت بنجاح وعرض الاسكريبت غير مترجم!';
+            showToast('تم تفريغ الصوت بـ Gemini ✓');
+          }
+        } catch (err) {
+          st.textContent = 'حصل خطأ في تفريغ الملف — جرب ملف صوت أصغر أو تأكد من مفتاح API.';
+        }
+      });
+
+      document.getElementById('btn-extract-idioms').addEventListener('click', () => {
+        const vid = getActiveVideo();
+        extractIdiomsFromScript(vid ? vid.script : '', false);
+      });
+
+      document.getElementById('btn-video-live-talk').addEventListener('click', () => {
+        state.liveTopic = 'video';
+        state.chatHistory = [];
+        switchTab('live');
+      });
+
+      document.getElementById('btn-yt-mark-done').addEventListener('click', () => {
+        const vid = getActiveVideo();
+        if (!vid) return;
+        vid.completed = true;
+        const next = state.playlist.find(v => !v.completed);
+        if (next) state.currentVideoId = next.id;
+        saveState();
+        renderYouTubeSection();
+        updateHeaderAndStats();
+        showToast(next ? `ممتاز! نقلناك للفيديو التالي: ${next.title}` : 'ألف مبروك! خلّصت كل فيديوهات القائمة!');
+      });
+
+      document.getElementById('playlist-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('pl-title-input').value.trim();
+        const url = document.getElementById('pl-url-input').value.trim();
+        if (!title || !url) return;
+        state.playlist.push({
+          id: 'vid_' + Date.now(),
+          title,
+          url,
+          completed: false,
+          prepDate: '',
+          script: ''
+        });
+        document.getElementById('pl-title-input').value = '';
+        document.getElementById('pl-url-input').value = '';
+        saveState();
+        renderPlaylist();
+        updateHeaderAndStats();
+        showToast('تمت إضافة الفيديو لقائمة التشغيل اليومية ✓');
+      });
+
+      // ---------- MASTERY QUIZ MODAL ----------
+      function openMasteryQuiz() {
+        const pool = state.expressions.filter(e => e.source === 'video');
+        const list = pool.length >= 2 ? pool : state.expressions;
+        const target = list[Math.floor(Math.random() * list.length)];
+        const distractors = state.expressions
+          .filter(e => e.id !== target.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 2);
+        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+        const html = `
+          <p class="text-xs text-slate-400">تأكد إنك عرفت المصطلح ده قبل ما تعدّيه:</p>
+          <div class="rounded-2xl border border-blue-400/25 bg-[#080F1D] p-4 text-center">
+            <p class="text-xl font-extrabold text-blue-200 ltr">${escapeHtml(target.phrase)}</p>
+            <button type="button" id="quiz-say-btn" class="mt-2 rounded-lg border border-blue-400/25 bg-blue-500/10 px-3 py-1 text-[11px] font-bold text-blue-300">🔊 اسمع النطق</button>
+          </div>
+          <p class="text-xs font-bold text-slate-200">إيه أقرب معنى طبيعي ليه؟</p>
+          <div class="space-y-2" id="quiz-options">
+            ${options.map(o => `
+              <button type="button" data-opt-id="${o.id}" class="w-full rounded-xl border border-slate-700 bg-[#080F1D] px-3.5 py-2.5 text-right text-xs font-bold text-slate-200 transition hover:border-blue-400/50">
+                ${escapeHtml(o.meaning)}
+              </button>`).join('')}
+          </div>
+          <p id="quiz-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold"></p>
+        `;
+        openModal('تحدّي إتقان المصطلح', html);
+        document.getElementById('quiz-say-btn').addEventListener('click', () => speakEnglish(target.phrase));
+        document.querySelectorAll('#quiz-options button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden', 'bg-teal-500/15', 'text-teal-300', 'bg-red-500/15', 'text-red-300');
+            if (btn.dataset.optId === target.id) {
+              target.mastered = true;
+              saveState();
+              updateHeaderAndStats();
+              fb.classList.add('bg-teal-500/15', 'text-teal-300');
+              fb.textContent = `برافو! إجابة صح ✓ واتسجّل كمتقن. مثال: ${target.example || ''}`;
+            } else {
+              fb.classList.add('bg-red-500/15', 'text-red-300');
+              fb.textContent = `قرّبت! المعنى الصحيح هو: "${target.meaning}".`;
+            }
+          });
+        });
+      }
+
+      document.getElementById('btn-video-mastery-quiz').addEventListener('click', openMasteryQuiz);
+      document.getElementById('btn-start-expr-quiz').addEventListener('click', openMasteryQuiz);
+
+      // ---------- EXPRESSIONS SECTION ----------
+      function getFilteredExpressions() {
+        if (state.exprFilter === 'video') return state.expressions.filter(e => e.source === 'video');
+        if (state.exprFilter === 'learning') return state.expressions.filter(e => !e.mastered);
+        if (state.exprFilter === 'mastered') return state.expressions.filter(e => e.mastered);
+        return state.expressions;
+      }
+
+      function renderExpressionsSection() {
+        document.querySelectorAll('.expr-filter').forEach(b => {
+          const active = b.dataset.filter === state.exprFilter;
+          b.classList.toggle('border-blue-400/40', active);
+          b.classList.toggle('bg-blue-500/20', active);
+          b.classList.toggle('text-blue-200', active);
+          b.classList.toggle('border-slate-700', !active);
+          b.classList.toggle('bg-[#080F1D]', !active);
+          b.classList.toggle('text-slate-300', !active);
+        });
+
+        const list = getFilteredExpressions();
+        const isFlash = state.exprViewMode === 'flashcard';
+        document.getElementById('expr-flashcard-view').classList.toggle('hidden', !isFlash);
+        document.getElementById('expr-list-view').classList.toggle('hidden', isFlash);
+
+        document.getElementById('btn-mode-flashcard').className = isFlash
+          ? 'rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white'
+          : 'rounded-xl border border-blue-400/25 bg-[#080F1D] px-3 py-1.5 text-xs font-bold text-slate-300';
+        document.getElementById('btn-mode-list').className = !isFlash
+          ? 'rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white'
+          : 'rounded-xl border border-blue-400/25 bg-[#080F1D] px-3 py-1.5 text-xs font-bold text-slate-300';
+
+        if (!list.length) {
+          document.getElementById('fc-phrase').textContent = 'لا توجد مصطلحات في هذا الفلتر';
+          document.getElementById('fc-meaning').textContent = '—';
+          document.getElementById('fc-example').textContent = '—';
+          document.getElementById('fc-counter').textContent = '0 / 0';
+          document.getElementById('expr-list-view').innerHTML = `<p class="text-xs text-slate-400 col-span-full">لا توجد مصطلحات هنا بعد.</p>`;
+          return;
+        }
+
+        if (state.fcIndex >= list.length) state.fcIndex = 0;
+        if (state.fcIndex < 0) state.fcIndex = list.length - 1;
+        const curr = list[state.fcIndex];
+        document.getElementById('fc-tag').textContent = curr.tag || 'B1 Expression';
+        document.getElementById('fc-phrase').textContent = curr.phrase;
+        document.getElementById('fc-meaning').textContent = curr.meaning;
+        document.getElementById('fc-example').textContent = curr.example || '';
+        document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${list.length}`;
+        document.getElementById('fc-toggle-mastered').textContent = curr.mastered ? 'أتقنتها ✓ (تراجع)' : 'علّمها كمتقنة ✓';
+
+        document.getElementById('expr-list-view').innerHTML = list.map(ex => `
+          <div class="rounded-2xl border border-blue-400/20 bg-[#080F1D] p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-sm font-extrabold text-blue-200 ltr">${escapeHtml(ex.phrase)}</span>
+              <button type="button" data-list-say="${escapeHtml(ex.phrase)}" class="text-xs text-blue-300">🔊</button>
+            </div>
+            <p class="text-xs text-slate-200">${escapeHtml(ex.meaning)}</p>
+            <p class="text-[11px] text-slate-400 ltr">${escapeHtml(ex.example || '')}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400 ltr">${escapeHtml(ex.tag || 'B1')}</span>
+              <button type="button" data-list-master="${ex.id}" class="rounded-lg border px-2.5 py-0.5 text-[10px] font-bold ${ex.mastered ? 'border-teal-400/35 bg-teal-500/15 text-teal-300' : 'border-slate-700 text-slate-300'}">${ex.mastered ? 'متقنة ✓' : 'حفظ كمتقنة'}</button>
+            </div>
+          </div>`).join('');
+
+        document.querySelectorAll('[data-list-say]').forEach(b => b.addEventListener('click', () => speakEnglish(b.dataset.listSay)));
+        document.querySelectorAll('[data-list-master]').forEach(b => b.addEventListener('click', () => {
+          const item = state.expressions.find(e => e.id === b.dataset.listMaster);
+          if (item) {
+            item.mastered = !item.mastered;
+            saveState();
+            renderExpressionsSection();
+            updateHeaderAndStats();
+          }
+        }));
+      }
+
+      document.getElementById('active-flip-card').addEventListener('click', (e) => {
+        if (e.target.closest('#fc-speak-btn')) return;
+        document.getElementById('active-flip-card').classList.toggle('flipped');
+      });
+      document.getElementById('fc-speak-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const list = getFilteredExpressions();
+        if (list[state.fcIndex]) speakEnglish(list[state.fcIndex].phrase);
+      });
+      document.getElementById('fc-prev-btn').addEventListener('click', () => {
+        document.getElementById('active-flip-card').classList.remove('flipped');
+        state.fcIndex -= 1;
+        renderExpressionsSection();
+      });
+      document.getElementById('fc-next-btn').addEventListener('click', () => {
+        document.getElementById('active-flip-card').classList.remove('flipped');
+        state.fcIndex += 1;
+        renderExpressionsSection();
+      });
+      document.getElementById('fc-toggle-mastered').addEventListener('click', () => {
+        const list = getFilteredExpressions();
+        const curr = list[state.fcIndex];
+        if (!curr) return;
+        curr.mastered = !curr.mastered;
+        saveState();
+        renderExpressionsSection();
+        updateHeaderAndStats();
+        showToast(curr.mastered ? 'ممتاز! المصطلح اتعلّم كمتقن ✓' : 'تم نقله لقائمة المراجعة');
+      });
+
+      document.getElementById('btn-mode-flashcard').addEventListener('click', () => { state.exprViewMode = 'flashcard'; renderExpressionsSection(); });
+      document.getElementById('btn-mode-list').addEventListener('click', () => { state.exprViewMode = 'list'; renderExpressionsSection(); });
+
+      document.querySelectorAll('.expr-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          state.exprFilter = b.dataset.filter;
+          state.fcIndex = 0;
+          renderExpressionsSection();
+        });
+      });
+
+      document.getElementById('btn-toggle-add-expr').addEventListener('click', () => {
+        document.getElementById('add-expr-form').classList.toggle('hidden');
+      });
+      document.getElementById('btn-cancel-add-expr').addEventListener('click', () => {
+        document.getElementById('add-expr-form').classList.add('hidden');
+      });
+      document.getElementById('add-expr-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phrase = document.getElementById('expr-phrase-in').value.trim();
+        const meaning = document.getElementById('expr-meaning-in').value.trim();
+        const example = document.getElementById('expr-example-in').value.trim();
+        if (!phrase || !meaning) return;
+        state.expressions.unshift({
+          id: 'ex_' + Date.now(),
+          phrase, meaning, example,
+          tag: 'Custom',
+          source: 'custom',
+          mastered: false
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        saveState();
+        renderExpressionsSection();
+        updateHeaderAndStats();
+        showToast('تمت إضافة المصطلح لبنك المراجعة ✓');
+      });
+
+      // ---------- GRAMMAR & SHADOWING SECTION ----------
+      function renderShadowCard() {
+        const s = SHADOW_SENTENCES[state.shadowIndex % SHADOW_SENTENCES.length];
+        document.getElementById('shadow-sentence-en').textContent = s.en;
+        document.getElementById('shadow-sentence-ar').textContent = s.ar;
+      }
+
+      function evaluateShadowing(heard) {
+        const target = SHADOW_SENTENCES[state.shadowIndex % SHADOW_SENTENCES.length].en;
+        const cleanWords = (str) => str.toLowerCase().replace(/[^a-z0-9'\s]/g, '').split(/\s+/).filter(Boolean);
+        const tw = cleanWords(target);
+        const hw = cleanWords(heard);
+        let hits = 0;
+        tw.forEach(w => { if (hw.includes(w)) hits++; });
+        const pct = tw.length ? Math.round((hits / tw.length) * 100) : 0;
+        document.getElementById('shadow-result-box').classList.remove('hidden');
+        document.getElementById('shadow-heard-text').textContent = heard;
+        document.getElementById('shadow-score-text').textContent = `نسبة تطابق النطق: ${pct}% — ${pct >= 80 ? 'ممتاز جداً!' : pct >= 55 ? 'كويس، جرّب مرة تانية أهدى!' : 'اسمعها ببطء وجرّب تاني.'}`;
+      }
+
+      document.getElementById('btn-shadow-listen-slow').addEventListener('click', () => {
+        speakEnglish(SHADOW_SENTENCES[state.shadowIndex % SHADOW_SENTENCES.length].en, 0.72);
+      });
+      document.getElementById('btn-shadow-listen-norm').addEventListener('click', () => {
+        speakEnglish(SHADOW_SENTENCES[state.shadowIndex % SHADOW_SENTENCES.length].en, 0.95);
+      });
+      document.getElementById('btn-shadow-record').addEventListener('click', () => startMic('shadow'));
+      document.getElementById('btn-next-shadow').addEventListener('click', () => {
+        state.shadowIndex = (state.shadowIndex + 1) % SHADOW_SENTENCES.length;
+        document.getElementById('shadow-result-box').classList.add('hidden');
+        renderShadowCard();
+      });
+
+      function renderGrammarSection() {
+        renderShadowCard();
+        const bar = document.getElementById('grammar-topics-bar');
+        bar.innerHTML = GRAMMAR_LESSONS.map((g, i) => `
+          <button type="button" data-g-idx="${i}" class="rounded-full border px-3 py-1 text-[11px] font-bold transition ltr ${i === state.grammarIndex ? 'border-blue-400/40 bg-blue-500/20 text-blue-200' : 'border-slate-700 bg-[#080F1D] text-slate-300'}">${escapeHtml(g.title)}</button>`).join('');
+        bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          state.grammarIndex = Number(b.dataset.gIdx);
+          renderGrammarSection();
+        }));
+
+        const lesson = GRAMMAR_LESSONS[state.grammarIndex];
+        const card = document.getElementById('grammar-lesson-card');
+        card.innerHTML = `
+          <div>
+            <h3 class="text-base font-extrabold text-blue-200 ltr">${escapeHtml(lesson.title)}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">${escapeHtml(lesson.summary)}</p>
+          </div>
+          <div class="space-y-2">
+            ${lesson.examples.map(ex => `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-400/15 bg-[#060B16] p-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-100 ltr">${escapeHtml(ex.en)}</p>
+                  <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(ex.ar)}</p>
+                </div>
+                <button type="button" data-gsay="${escapeHtml(ex.en)}" class="rounded-lg border border-blue-400/25 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-300">🔊</button>
+              </div>`).join('')}
+          </div>
+          <div class="border-t border-blue-400/15 pt-3 space-y-2">
+            <p class="text-xs font-bold text-slate-200 ltr">${escapeHtml(lesson.quiz.question)}</p>
+            <div class="grid gap-2 sm:grid-cols-3" id="g-quiz-opts">
+              ${lesson.quiz.options.map((opt, idx) => `
+                <button type="button" data-gq="${idx}" class="rounded-xl border border-slate-700 bg-[#060B16] px-3 py-2 text-xs font-bold text-slate-200 ltr hover:border-blue-400/40">${escapeHtml(opt)}</button>`).join('')}
+            </div>
+            <p id="g-quiz-fb" class="hidden rounded-xl p-2.5 text-xs font-bold"></p>
+          </div>`;
+
+        card.querySelectorAll('[data-gsay]').forEach(b => b.addEventListener('click', () => speakEnglish(b.dataset.gsay)));
+        card.querySelectorAll('[data-gq]').forEach(b => b.addEventListener('click', () => {
+          const fb = document.getElementById('g-quiz-fb');
+          fb.classList.remove('hidden', 'bg-teal-500/15', 'text-teal-300', 'bg-red-500/15', 'text-red-300');
+          if (Number(b.dataset.gq) === lesson.quiz.answer) {
+            fb.classList.add('bg-teal-500/15', 'text-teal-300');
+            fb.textContent = `صح تمام ✓ — ${lesson.quiz.explain}`;
+          } else {
+            fb.classList.add('bg-red-500/15', 'text-red-300');
+            fb.textContent = `مش دي — ${lesson.quiz.explain}`;
+          }
+        }));
+      }
+
+      // ---------- SETTINGS, AUTOMATION PACK & PWA ----------
+      function getAutomationPackContent(key) {
+        if (key === 'instinct-prompt') {
+          return {
+            title: 'أمر جاهز لـ Instinct',
+            code: `Create a GitHub repository named "my-english-gemini".
+Add these three files to the repository:
+1. prep_video.py
+2. .github/workflows/daily_prep.yml
+3. progress.json
+
+Set the workflow schedule to run daily at 4:00 AM Egypt time (cron: '0 2 * * *' in winter, '0 1 * * *' in summer DST).
+Remind me to add my GEMINI_API_KEY securely inside GitHub Repository Secrets (do not put it in the code).`
+          };
+        }
+        if (key === 'prep-py') {
+          return {
+            title: 'ملف prep_video.py',
+            code: `import json, os, re, urllib.request
+from datetime import datetime
+from youtube_transcript_api import YouTubeTranscriptApi
+
+def get_video_id(url):
+    m = re.search(r'(?:v=|youtu\\.be/|shorts/)([A-Za-z0-9_-]{11})', url)
+    return m.group(1) if m else None
+
+progress = json.load(open('progress.json', encoding='utf-8'))
+idx = progress.get('next_index', 0)
+videos = progress.get('playlist', [])
+if not videos or idx >= len(videos):
+    print('All playlist videos completed!')
+    raise SystemExit(0)
+
+video = videos[idx]
+vid_id = get_video_id(video['url'])
+transcript_text = ''
+if vid_id:
+    try:
+        items = YouTubeTranscriptApi.get_transcript(vid_id, languages=['en', 'en-US'])
+        transcript_text = '\\n'.join(x['text'] for x in items)
+    except Exception as e:
+        print('Transcript fallback:', e)
+
+api_key = os.environ['GEMINI_API_KEY']
+prompt = f"""You are Gemini English tutor (B1 vocab/grammar, A2 speaking).
+From this YouTube video ({video['title']}) transcript, extract 5 common idioms/expressions.
+Return STRICT JSON ONLY:
+{{"date":"{datetime.utcnow().date()}","video_title":"{video['title']}","url":"{video['url']}","expressions":[{{"phrase":"","meaning":"","example":""}}]}}
+Transcript:
+{transcript_text[:6000]}"""
+
+req = urllib.request.Request(
+    f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}',
+    data=json.dumps({'contents': [{'parts': [{'text': prompt}]}]}).encode('utf-8'),
+    headers={'Content-Type': 'application/json'}
+)
+with urllib.request.urlopen(req) as resp:
+    data = json.loads(resp.read().decode('utf-8'))
+text = data['candidates'][0]['content']['parts'][0]['text']
+m = re.search(r'\\{[\\s\\S]*\\}', text)
+lesson = json.loads(m.group(0)) if m else {'raw': text}
+lesson['script'] = transcript_text
+open('daily_lesson.json', 'w', encoding='utf-8').write(json.dumps(lesson, ensure_ascii=False, indent=2))
+progress['next_index'] = idx + 1
+open('progress.json', 'w', encoding='utf-8').write(json.dumps(progress, ensure_ascii=False, indent=2))
+print('Prepared daily_lesson.json successfully!')`
+          };
+        }
+        if (key === 'workflow-yml') {
+          return {
+            title: 'ملف .github/workflows/daily_prep.yml',
+            code: `name: Daily 4AM Gemini English Prep
+on:
+  schedule:
+    # 02:00 UTC = 04:00 AM Egypt (Winter EET). Change to '0 1 * * *' during DST.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install youtube-transcript-api
+      - env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+        run: python prep_video.py
+      - run: |
+          git config user.name "Gemini Tutor Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add daily_lesson.json progress.json
+          git commit -m "chore: daily 4am English lesson" || exit 0
+          git push`
+          };
+        }
+        return {
+          title: 'ملف progress.json (من قائمتك الحالية)',
+          code: JSON.stringify({
+            next_index: Math.max(0, state.playlist.findIndex(v => !v.completed)),
+            playlist: state.playlist.map(v => ({ title: v.title, url: v.url }))
+          }, null, 2)
+        };
+      }
+
+      let currentPackKey = 'instinct-prompt';
+      function renderAutomationPreview(key) {
+        currentPackKey = key;
+        const pack = getAutomationPackContent(key);
+        document.getElementById('pack-preview-title').textContent = `معاينة: ${pack.title}`;
+        document.getElementById('pack-preview-code').textContent = pack.code;
+      }
+
+      document.querySelectorAll('.copy-pack-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          renderAutomationPreview(btn.dataset.copyPack);
+          copyText(getAutomationPackContent(btn.dataset.copyPack).code);
+        });
+      });
+      document.getElementById('btn-copy-preview').addEventListener('click', () => {
+        copyText(getAutomationPackContent(currentPackKey).code);
+      });
+
+      document.getElementById('import-daily-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const lesson = JSON.parse(String(reader.result || '{}'));
+            if (lesson.expressions && Array.isArray(lesson.expressions)) {
+              lesson.expressions.forEach(item => {
+                if (item.phrase && !state.expressions.some(e => e.phrase.toLowerCase() === item.phrase.toLowerCase())) {
+                  state.expressions.unshift({
+                    id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    phrase: item.phrase,
+                    meaning: item.meaning || '',
+                    example: item.example || '',
+                    tag: 'Daily 4AM',
+                    source: 'video',
+                    mastered: false
+                  });
+                }
+              });
+            }
+            if (lesson.url && lesson.script) {
+              const vid = state.playlist.find(v => v.url === lesson.url) || getTodayVideo();
+              if (vid) vid.script = lesson.script;
+            }
+            state.lastPrepDate = todayISO();
+            saveState();
+            updateHeaderAndStats();
+            showToast('تم استيراد درس 4:00 ص بنجاح ✓');
+          } catch (err) {
+            showToast('ملف JSON غير صالح');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Settings Inputs
+      document.getElementById('setting-api-key').value = state.apiKey || '';
+      document.getElementById('setting-model').value = state.model || 'gemini-2.5-flash';
+      document.getElementById('setting-auto-4am').checked = state.auto4am !== false;
+
+      document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
+        const inp = document.getElementById('setting-api-key');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        document.getElementById('btn-toggle-key-vis').textContent = show ? 'إخفاء' : 'إظهار';
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        state.apiKey = document.getElementById('setting-api-key').value.trim();
+        state.model = document.getElementById('setting-model').value;
+        state.auto4am = document.getElementById('setting-auto-4am').checked;
+        saveState();
+        updateHeaderAndStats();
+        showToast('تم حفظ الإعدادات بنجاح ✓');
+      });
+
+      document.getElementById('btn-test-api').addEventListener('click', async () => {
+        state.apiKey = document.getElementById('setting-api-key').value.trim();
+        state.model = document.getElementById('setting-model').value;
+        const resEl = document.getElementById('api-test-result');
+        resEl.classList.remove('hidden', 'text-teal-300', 'text-red-300');
+        if (!state.apiKey) {
+          resEl.classList.add('text-red-300');
+          resEl.textContent = 'اكتب Gemini API Key الأول.';
+          return;
+        }
+        resEl.textContent = 'جاري اختبار الاتصال...';
+        try {
+          const reply = await callGemini('Say "Ready!" in one word.');
+          saveState();
+          updateHeaderAndStats();
+          resEl.classList.add('text-teal-300');
+          resEl.textContent = `✓ الاتصال شغال تمام! رد Gemini: ${reply.trim()}`;
+        } catch (e) {
+          resEl.classList.add('text-red-300');
+          resEl.textContent = `فشل الاتصال: ${e.message}`;
+        }
+      });
+
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        openModal('إعادة ضبط البيانات', `
+          <p class="text-xs text-slate-300">متأكد إنك عايز ترجّع البيانات للوضع الافتراضي؟ (هيتحذف العدّاد والمصطلحات المضافة يدوياً)</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="confirm-cancel" class="rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-300">إلغاء</button>
+            <button type="button" id="confirm-reset" class="rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white">نعم، أعد الضبط</button>
+          </div>`);
+        document.getElementById('confirm-cancel').addEventListener('click', closeModal);
+        document.getElementById('confirm-reset').addEventListener('click', () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          location.reload();
+        });
+      });
+
+      // ---------- PWA Manifest & Downloadable Files ----------
+      const manifestObj = {
+        name: 'Gemini English — معلمك الذكي',
+        short_name: 'معلم Gemini',
+        description: 'تعلّم الإنجليزية مع Gemini لايف (B1 قواعد ومصطلحات، A2 محادثة)',
+        start_url: './index.html',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#060A13',
+        theme_color: '#060A13',
+        lang: 'ar',
+        dir: 'rtl',
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230B1426'/%3E%3Cpath d='M96 28C96 68 124 96 164 96C124 96 96 124 96 164C96 124 68 96 28 96C68 96 96 68 96 28Z' fill='%2360A5FA'/%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      try {
+        const mUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        // Keep external ./manifest.json when hosted over HTTPS
+      } catch (e) {}
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      document.getElementById('btn-download-manifest').addEventListener('click', () => {
+        downloadFile('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/json');
+        showToast('تم تحميل manifest.json');
+      });
+
+      document.getElementById('btn-download-sw').addEventListener('click', () => {
+        const swCode = `const CACHE = 'gemini-english-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));`;
+        downloadFile('sw.js', swCode, 'text/javascript');
+        showToast('تم تحميل sw.js');
+      });
+
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const topBtn = document.getElementById('btn-install-top');
+        topBtn.classList.remove('hidden');
+        topBtn.classList.add('flex');
+      });
+
+      async function triggerPwaInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') showToast('تم تثبيت التطبيق على جهازك!');
+          deferredInstallPrompt = null;
+        } else {
+          showToast('لتثبيت التطبيق: من قائمة المتصفح اختر "Add to Home Screen"');
+        }
+      }
+      document.getElementById('btn-install-top').addEventListener('click', triggerPwaInstall);
+      document.getElementById('btn-install-pwa').addEventListener('click', triggerPwaInstall);
+
+      // ---------- Boot ----------
+      updateHeaderAndStats();
+      renderChatSection();
+      renderYouTubeSection();
+      renderExpressionsSection();
+      renderGrammarSection();
+      renderAutomationPreview('instinct-prompt');
+      switchTab(state.activeTab || 'home');
+      checkAuto4amPrep();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
