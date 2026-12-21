@@ -504,7 +504,7 @@
 
         <!-- Load Any YouTube URL -->
         <form id="yt-load-form" class="flex flex-col gap-2 sm:flex-row">
-          <input id="yt-url-input" type="url" placeholder="الصق رابط فيديو يوتيوب (youtube.com/watch?v=... أو youtu.be/...)" class="h-11 flex-1 rounded-2xl border border-blue-400/20 bg-[#080F1D] px-4 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none ltr" />
+          <input id="yt-url-input" type="url" placeholder="الصق رابط فيديو أو قائمة تشغيل يوتيوب (watch?v=... أو playlist?list=...)" class="h-11 flex-1 rounded-2xl border border-blue-400/20 bg-[#080F1D] px-4 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-400 focus:outline-none ltr" />
           <button type="submit" class="h-11 rounded-2xl bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-500">عرض الفيديو</button>
         </form>
 
@@ -1191,6 +1191,21 @@ In the long run, learning full sentences will help you keep going without transl
         return null;
       }
 
+      function extractPlaylistId(url) {
+        if (!url) return null;
+        const m = url.match(/[?&]list=([A-Za-z0-9_-]+)/);
+        return m && m[1] ? m[1] : null;
+      }
+
+      function buildYouTubeEmbedUrl(url) {
+        const ytId = extractYouTubeId(url);
+        const listId = extractPlaylistId(url);
+        if (ytId && listId) return `https://www.youtube.com/embed/${ytId}?list=${encodeURIComponent(listId)}&rel=0`;
+        if (listId) return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`;
+        if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0`;
+        return null;
+      }
+
       // ---------- Current Video Helpers ----------
       function getTodayVideo() {
         const found = state.playlist.find(v => !v.completed);
@@ -1666,13 +1681,16 @@ Rules:
         const emptyEl = document.getElementById('yt-empty-player');
         if (vid && vid.url) {
           const ytId = extractYouTubeId(vid.url);
-          if (ytId) {
-            const embedUrl = `https://www.youtube.com/embed/${ytId}?rel=0`;
+          const listId = extractPlaylistId(vid.url);
+          const embedUrl = buildYouTubeEmbedUrl(vid.url);
+          if (embedUrl) {
             if (iframe.src !== embedUrl) iframe.src = embedUrl;
             emptyEl.classList.add('hidden');
-            // Update fallback tool links with video URL
+            // Update fallback tool links with video/playlist URL
             document.getElementById('alt-downsub-link').href = `https://downsub.com/?url=${encodeURIComponent(vid.url)}`;
-            document.getElementById('alt-yttrans-link').href = `https://youtubetranscript.com/?v=${ytId}`;
+            document.getElementById('alt-yttrans-link').href = ytId
+              ? `https://youtubetranscript.com/?v=${ytId}`
+              : 'https://youtubetranscript.com/';
           } else {
             iframe.src = '';
             emptyEl.classList.remove('hidden');
@@ -1878,17 +1896,24 @@ Transcript:\n${scriptText.slice(0, 4500)}`;
         e.preventDefault();
         const url = document.getElementById('yt-url-input').value.trim();
         const ytId = extractYouTubeId(url);
-        if (!ytId) {
-          showToast('الرابط مش واضح — تأكد إنه رابط فيديو يوتيوب صحيح');
+        const listId = extractPlaylistId(url);
+        if (!ytId && !listId) {
+          showToast('الرابط مش واضح — الصق رابط فيديو أو قائمة تشغيل يوتيوب صحيح');
           return;
         }
-        const existing = state.playlist.find(v => extractYouTubeId(v.url) === ytId);
+        const matchKey = listId ? `list:${listId}` : `vid:${ytId}`;
+        const existing = state.playlist.find(v => {
+          const vList = extractPlaylistId(v.url);
+          const vYt = extractYouTubeId(v.url);
+          const vKey = vList ? `list:${vList}` : `vid:${vYt}`;
+          return vKey === matchKey;
+        });
         if (existing) {
           state.currentVideoId = existing.id;
         } else {
           const newVid = {
             id: 'vid_' + Date.now(),
-            title: `فيديو يوتيوب (${ytId})`,
+            title: listId && !ytId ? `قائمة تشغيل يوتيوب (${listId.slice(0, 8)}...)` : (listId ? `فيديو من قائمة (${ytId})` : `فيديو يوتيوب (${ytId})`),
             url,
             completed: false,
             prepDate: '',
@@ -1900,7 +1925,7 @@ Transcript:\n${scriptText.slice(0, 4500)}`;
         saveState();
         renderYouTubeSection();
         updateHeaderAndStats();
-        showToast('تم عرض الفيديو بنجاح!');
+        showToast(listId && !ytId ? 'تم عرض قائمة التشغيل بنجاح!' : 'تم عرض الفيديو بنجاح!');
       });
 
       document.getElementById('btn-toggle-script-edit').addEventListener('click', () => {
