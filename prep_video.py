@@ -1,10 +1,52 @@
-import json, os, re, urllib.request
+import json, os, re, urllib.request, urllib.error
 from datetime import datetime
 from youtube_transcript_api import YouTubeTranscriptApi
+
+# Gemini model names move on: try current Flash models in order until one answers.
+MODELS = [
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash-lite',
+]
+
 
 def get_video_id(url):
     m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url)
     return m.group(1) if m else None
+
+
+def get_transcript(vid_id):
+    try:
+        fetched = YouTubeTranscriptApi().fetch(vid_id, languages=['en', 'en-US'])
+        return ' '.join(segment.text for segment in fetched)
+    except Exception as e:
+        print('Transcript fallback:', e)
+        return ''
+
+
+def ask_gemini(api_key, prompt):
+    payload = json.dumps({'contents': [{'parts': [{'text': prompt}]}]}).encode('utf-8')
+    last_error = None
+    for model in MODELS:
+        req = urllib.request.Request(
+            f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}',
+            data=payload,
+            headers={'Content-Type': 'application/json'},
+        )
+        try:
+            with urllib.request.urlopen(req) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+            print('Gemini model used:', model)
+            return data
+        except urllib.error.HTTPError as e:
+            body = e.read().decode('utf-8', 'ignore')
+            print(f'Model {model} failed: HTTP {e.code} {body[:300]}')
+            if e.code in (400, 401, 403) and 'API_KEY_INVALID' in body:
+                raise SystemExit('GEMINI_API_KEY is not valid - check the repository secret.')
+            last_error = e
+    raise SystemExit(f'No Gemini model answered: {last_error}')
+
 
 progress = json.load(open('progress.json', encoding='utf-8'))
 idx = progress.get('next_index', 0)
@@ -15,13 +57,7 @@ if not videos or idx >= len(videos):
 
 video = videos[idx]
 vid_id = get_video_id(video['url'])
-transcript_text = ''
-if vid_id:
-    try:
-        items = YouTubeTranscriptApi.get_transcript(vid_id, languages=['en', 'en-US'])
-        transcript_text = '\n'.join(x['text'] for x in items)
-    except Exception as e:
-        print('Transcript fallback:', e)
+transcript_text = get_transcript(vid_id) if vid_id else ''
 
 api_key = os.environ['GEMINI_API_KEY']
 prompt = f"""You are Gemini English tutor (B1 vocab/grammar, A2 speaking).
@@ -31,13 +67,7 @@ Return STRICT JSON ONLY:
 Transcript:
 {transcript_text[:6000]}"""
 
-req = urllib.request.Request(
-    f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}',
-    data=json.dumps({'contents': [{'parts': [{'text': prompt}]}]}).encode('utf-8'),
-    headers={'Content-Type': 'application/json'}
-)
-with urllib.request.urlopen(req) as resp:
-    data = json.loads(resp.read().decode('utf-8'))
+data = ask_gemini(api_key, prompt)
 text = data['candidates'][0]['content']['parts'][0]['text']
 m = re.search(r'\{[\s\S]*\}', text)
 lesson = json.loads(m.group(0)) if m else {'raw': text}
