@@ -766,8 +766,10 @@
           <div class="sm:col-span-3">
             <label class="mb-1 block text-xs font-bold text-slate-300">الموديل</label>
             <select id="setting-model" class="h-10 w-full rounded-xl border border-blue-400/20 bg-[#080F1D] px-3 text-xs text-slate-100 ltr focus:border-blue-400 focus:outline-none">
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </div>
           <div class="sm:col-span-3 flex items-end gap-2">
@@ -1072,7 +1074,7 @@ In the long run, learning full sentences will help you keep going without transl
       const state = saved || {
         activeTab: 'home',
         apiKey: '',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         auto4am: true,
         lastPrepDate: '',
         streak: 1,
@@ -1216,10 +1218,12 @@ In the long run, learning full sentences will help you keep going without transl
       }
 
       // ---------- Gemini API Caller ----------
+      // Gemini model names move on: try the chosen model, then the current Flash models, until one answers.
+      const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+
       async function callGemini(prompt, systemInstruction, mediaPart) {
         if (!state.apiKey) return null;
-        const model = state.model || 'gemini-2.5-flash';
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const models = [state.model, ...GEMINI_MODELS].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
         const parts = [{ text: prompt }];
         if (mediaPart) parts.push(mediaPart);
         const body = {
@@ -1228,17 +1232,23 @@ In the long run, learning full sentences will help you keep going without transl
         if (systemInstruction) {
           body.systemInstruction = { parts: [{ text: systemInstruction }] };
         }
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) {
+        let lastError = null;
+        for (const model of models) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          }
           const errText = await res.text();
-          throw new Error(`API Error (${res.status}): ${errText.slice(0, 140)}`);
+          lastError = new Error(`API Error (${res.status}): ${errText.slice(0, 140)}`);
+          if (res.status === 400 && errText.includes('API_KEY_INVALID')) throw lastError;
         }
-        const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        throw lastError || new Error('Gemini API: no model answered');
       }
 
       // ---------- Streak & Daily Check-in ----------
@@ -2370,7 +2380,7 @@ Transcript:
 {transcript_text[:6000]}"""
 
 req = urllib.request.Request(
-    f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}',
+    f'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={api_key}',
     data=json.dumps({'contents': [{'parts': [{'text': prompt}]}]}).encode('utf-8'),
     headers={'Content-Type': 'application/json'}
 )
@@ -2485,7 +2495,7 @@ jobs:
 
       // Settings Inputs
       document.getElementById('setting-api-key').value = state.apiKey || '';
-      document.getElementById('setting-model').value = state.model || 'gemini-2.5-flash';
+      document.getElementById('setting-model').value = state.model || 'gemini-3.8-flash';
       document.getElementById('setting-auto-4am').checked = state.auto4am !== false;
 
       document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
