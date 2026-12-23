@@ -1,6 +1,5 @@
 import json, os, re, urllib.request, urllib.error
 from datetime import datetime
-from youtube_transcript_api import YouTubeTranscriptApi
 
 # Gemini model names move on: try current Flash models in order until one answers.
 MODELS = [
@@ -10,19 +9,64 @@ MODELS = [
     'gemini-2.5-flash-lite',
 ]
 
+# Captions: YouTube blocks caption requests from cloud IPs, so GitHub runners cannot use
+# the youtube-transcript-api library directly. First source is a free server-side
+# transcript service (no key, rate limited per IP), the library stays as the fallback.
+MIN_TRANSCRIPT_WORDS = 20
+
 
 def get_video_id(url):
     m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url)
     return m.group(1) if m else None
 
 
+def english_word_count(text):
+    # Drop [Music], (applause) and other non-speech markers before counting.
+    cleaned = re.sub(r'\[[^\]]*\]|\([^)]*\)', ' ', text)
+    return len(re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", cleaned))
+
+
+def transcript_from_service(vid_id):
+    payload = json.dumps({'url': f'https://www.youtube.com/watch?v={vid_id}', 'lang': 'en'}).encode('utf-8')
+    req = urllib.request.Request(
+        'https://transcribeyoutube.com/api/transcript',
+        data=payload,
+        headers={'Content-Type': 'application/json'},
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode('utf-8'))
+    if not data.get('ok'):
+        raise RuntimeError(f"{data.get('error')}: {data.get('message')}")
+    lang = (data.get('selectedLang') or '').lower()
+    if lang and not lang.startswith('en'):
+        raise RuntimeError(f'service returned {lang} captions, not English')
+    return ' '.join(seg.get('text', '') for seg in data.get('transcript') or [])
+
+
+def transcript_from_library(vid_id):
+    from youtube_transcript_api import YouTubeTranscriptApi
+    fetched = YouTubeTranscriptApi().fetch(vid_id, languages=['en', 'en-US'])
+    return ' '.join(segment.text for segment in fetched)
+
+
 def get_transcript(vid_id):
-    try:
-        fetched = YouTubeTranscriptApi().fetch(vid_id, languages=['en', 'en-US'])
-        return ' '.join(segment.text for segment in fetched)
-    except Exception as e:
-        print('Transcript fallback:', e)
-        return ''
+    sources = (
+        ('transcribeyoutube.com', transcript_from_service),
+        ('youtube-transcript-api', transcript_from_library),
+    )
+    for name, source in sources:
+        try:
+            text = source(vid_id)
+        except Exception as e:
+            print(f'Transcript source {name} failed: {e}')
+            continue
+        words = english_word_count(text)
+        if words < MIN_TRANSCRIPT_WORDS:
+            print(f'Transcript source {name} returned {words} English words - too little speech')
+            continue
+        print(f'Transcript source used: {name} ({words} words)')
+        return text
+    return ''
 
 
 def ask_gemini(api_key, prompt):
@@ -60,8 +104,7 @@ vid_id = get_video_id(video['url'])
 transcript_text = get_transcript(vid_id) if vid_id else ''
 
 # Keep the current lesson and playlist position when captions are unavailable.
-MIN_TRANSCRIPT_WORDS = 20
-if len(re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", transcript_text)) < MIN_TRANSCRIPT_WORDS:
+if english_word_count(transcript_text) < MIN_TRANSCRIPT_WORDS:
     raise SystemExit(
         f'No usable English transcript (minimum {MIN_TRANSCRIPT_WORDS} words). '
         'Lesson and playlist progress were not changed.'
