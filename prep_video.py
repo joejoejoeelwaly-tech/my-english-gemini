@@ -59,6 +59,14 @@ video = videos[idx]
 vid_id = get_video_id(video['url'])
 transcript_text = get_transcript(vid_id) if vid_id else ''
 
+# Keep the current lesson and playlist position when captions are unavailable.
+MIN_TRANSCRIPT_WORDS = 20
+if len(re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", transcript_text)) < MIN_TRANSCRIPT_WORDS:
+    raise SystemExit(
+        f'No usable English transcript (minimum {MIN_TRANSCRIPT_WORDS} words). '
+        'Lesson and playlist progress were not changed.'
+    )
+
 api_key = os.environ['GEMINI_API_KEY']
 prompt = f"""You are Gemini English tutor (B1 vocab/grammar, A2 speaking).
 From this YouTube video ({video['title']}) transcript, extract 5 common idioms/expressions.
