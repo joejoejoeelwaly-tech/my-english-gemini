@@ -37,9 +37,6 @@ def transcript_from_service(vid_id):
         data = json.loads(resp.read().decode('utf-8'))
     if not data.get('ok'):
         raise RuntimeError(f"{data.get('error')}: {data.get('message')}")
-    lang = (data.get('selectedLang') or '').lower()
-    if lang and not lang.startswith('en'):
-        raise RuntimeError(f'service returned {lang} captions, not English')
     return ' '.join(seg.get('text', '') for seg in data.get('transcript') or [])
 
 
