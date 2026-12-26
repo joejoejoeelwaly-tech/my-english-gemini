@@ -1,4 +1,4 @@
-import json, os, re, urllib.request, urllib.error
+import json, os, random, re, time, urllib.request, urllib.error
 from datetime import datetime
 
 # Gemini model names move on: try current Flash models in order until one answers.
@@ -13,6 +13,11 @@ MODELS = [
 # the youtube-transcript-api library directly. First source is a free server-side
 # transcript service (no key, rate limited per IP), the library stays as the fallback.
 MIN_TRANSCRIPT_WORDS = 20
+
+# A throttled request should not cost the whole day: try each source a few times,
+# waiting a little longer after each miss. Worst case adds ~3 minutes to the job.
+TRANSCRIPT_ATTEMPTS = 4
+TRANSCRIPT_BACKOFF_SECONDS = (10, 30, 60)
 
 
 def get_video_id(url):
@@ -52,17 +57,24 @@ def get_transcript(vid_id):
         ('youtube-transcript-api', transcript_from_library),
     )
     for name, source in sources:
-        try:
-            text = source(vid_id)
-        except Exception as e:
-            print(f'Transcript source {name} failed: {e}')
-            continue
-        words = english_word_count(text)
-        if words < MIN_TRANSCRIPT_WORDS:
-            print(f'Transcript source {name} returned {words} English words - too little speech')
-            continue
-        print(f'Transcript source used: {name} ({words} words)')
-        return text
+        for attempt in range(1, TRANSCRIPT_ATTEMPTS + 1):
+            try:
+                text = source(vid_id)
+            except Exception as e:
+                print(f'Transcript source {name} attempt {attempt}/{TRANSCRIPT_ATTEMPTS} failed: {e}')
+                if attempt < TRANSCRIPT_ATTEMPTS:
+                    wait = TRANSCRIPT_BACKOFF_SECONDS[min(attempt - 1, len(TRANSCRIPT_BACKOFF_SECONDS) - 1)]
+                    wait += random.uniform(0, 5)
+                    print(f'Waiting {wait:.0f}s before retrying {name}')
+                    time.sleep(wait)
+                continue
+            words = english_word_count(text)
+            if words < MIN_TRANSCRIPT_WORDS:
+                # A real answer with too little speech: retrying this source will not help.
+                print(f'Transcript source {name} returned {words} English words - too little speech')
+                break
+            print(f'Transcript source used: {name} ({words} words)')
+            return text
     return ''
 
 
@@ -88,6 +100,18 @@ def ask_gemini(api_key, prompt):
             last_error = e
     raise SystemExit(f'No Gemini model answered: {last_error}')
 
+
+# Idempotency guard: the 4 AM run and the 06:30 fallback run both use this script.
+# If today's lesson is already committed, exit without touching anything, so a
+# second run can never publish twice.
+today = datetime.utcnow().date().isoformat()
+try:
+    published = json.load(open('daily_lesson.json', encoding='utf-8'))
+except Exception:
+    published = {}
+if published.get('date') == today:
+    print(f'Lesson for {today} is already published - nothing to do.')
+    raise SystemExit(0)
 
 progress = json.load(open('progress.json', encoding='utf-8'))
 idx = progress.get('next_index', 0)
