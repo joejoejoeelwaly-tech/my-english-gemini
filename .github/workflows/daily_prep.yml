@@ -3,6 +3,9 @@ on:
   schedule:
     # 02:00 UTC = 04:00 AM Egypt (Winter EET). Change to '0 1 * * *' during summer DST.
     - cron: '0 2 * * *'
+    # 04:30 UTC = 06:30 AM Egypt: fallback run. prep_video.py exits without changes
+    # when today's lesson is already committed, so this can never publish twice.
+    - cron: '30 4 * * *'
   workflow_dispatch:
 
 permissions:
