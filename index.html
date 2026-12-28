@@ -2456,6 +2456,72 @@ jobs:
         copyText(getAutomationPackContent(currentPackKey).code);
       });
 
+      // ---------- Daily lesson from the repo (the 4 AM GitHub job) ----------
+      // Reads ./daily_lesson.json once per day and folds it into the local state:
+      // adds the new expressions, puts the video first with its script, and makes
+      // it today's lesson. It never deletes a saved expression, never touches the
+      // streak or the completed videos, and when the file or the network is
+      // unavailable it leaves everything exactly as it was.
+      function applyDailyLesson(lesson) {
+        if (!lesson || typeof lesson !== 'object') return false;
+        let added = 0;
+        if (Array.isArray(lesson.expressions)) {
+          lesson.expressions.forEach(item => {
+            if (!item || !item.phrase) return;
+            const phrase = String(item.phrase);
+            if (state.expressions.some(e => String(e.phrase).toLowerCase() === phrase.toLowerCase())) return;
+            state.expressions.unshift({
+              id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              phrase: phrase,
+              meaning: item.meaning || '',
+              example: item.example || '',
+              tag: 'Daily 4AM',
+              source: 'video',
+              mastered: false
+            });
+            added++;
+          });
+        }
+        if (lesson.url) {
+          let vid = state.playlist.find(v => v.url === lesson.url);
+          if (!vid) {
+            vid = {
+              id: 'vid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              title: lesson.video_title || 'درس اليوم',
+              url: lesson.url,
+              completed: false,
+              prepDate: '',
+              script: ''
+            };
+            state.playlist.unshift(vid);
+          }
+          if (lesson.video_title) vid.title = lesson.video_title;
+          if (lesson.script) vid.script = lesson.script;
+          state.currentVideoId = vid.id;
+        }
+        if (lesson.date) state.lastLessonDate = lesson.date;
+        state.lastPrepDate = todayISO();
+        saveState();
+        updateHeaderAndStats();
+        renderYouTubeSection();
+        renderExpressionsSection();
+        if (added) showToast('تم تحديث درس اليوم من الريبو ✓');
+        return true;
+      }
+
+      async function syncDailyLesson() {
+        try {
+          const res = await fetch('./daily_lesson.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res || !res.ok) return;
+          const lesson = await res.json();
+          if (!lesson || !lesson.date) return;
+          if (state.lastLessonDate && lesson.date <= state.lastLessonDate) return;
+          applyDailyLesson(lesson);
+        } catch (e) {
+          // Offline or no lesson file: keep the last lesson saved on the device.
+        }
+      }
+
       document.getElementById('import-daily-json').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2633,6 +2699,7 @@ self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r
       renderGrammarSection();
       renderAutomationPreview('instinct-prompt');
       switchTab(state.activeTab || 'home');
+      syncDailyLesson();
       checkAuto4amPrep();
     })();
   </script>
@@ -2646,3 +2713,4 @@ self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r
   </script>
 </body>
 </html>
+
