@@ -218,6 +218,11 @@ def bank_spare_lesson(bank):
     for item in reversed(bank['lessons']):
         if item.get('expressions') and not item.get('used_on'):
             return item
+    # Nothing fresh left: an already shown lesson still beats leaving yesterday's
+    # lesson in place.
+    for item in reversed(bank['lessons']):
+        if item.get('expressions'):
+            return item
     return None
 
 
@@ -229,7 +234,8 @@ def top_up_bank(api_key, videos, start, progress, bank):
         if i >= len(videos):
             break
         video = videos[i]
-        if bank_entry(bank, video['url']):
+        entry = bank_entry(bank, video['url'])
+        if entry and entry.get('expressions'):
             continue
         transcript, _ = get_transcript(api_key, video['url'], get_video_id(video['url']))
         if not transcript:
@@ -238,13 +244,17 @@ def top_up_bank(api_key, videos, start, progress, bank):
         lesson = build_lesson(api_key, video['title'], video['url'], transcript)
         if not lesson:
             continue
-        bank['lessons'].append({
+        record = {
             'url': video['url'],
             'title': video['title'],
             'script': lesson['script'],
             'expressions': lesson['expressions'],
             'built_on': datetime.utcnow().date().isoformat(),
-        })
+        }
+        if entry:
+            entry.update(record)      # upgrade a script-only entry to a full lesson
+        else:
+            bank['lessons'].append(record)
         added += 1
         print(f'Bank: prepared {video["title"]}')
     if added:
@@ -285,6 +295,7 @@ origin = ''
 lesson = bank_ready_lesson(bank, video['url'])
 if lesson:
     lesson = dict(lesson)
+    lesson['video_title'] = lesson.get('title') or video['title']
     origin = 'bank-ready'
     print(f'Bank: using the prepared lesson for {video["title"]}')
 
@@ -310,6 +321,7 @@ if not lesson:
     spare = bank_spare_lesson(bank)
     if spare:
         lesson = dict(spare)
+        lesson['video_title'] = spare.get('title', '')
         origin = 'bank-spare'
         print(f'Bank: no transcript available, reusing the prepared lesson for {spare["title"]}')
 
